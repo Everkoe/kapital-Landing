@@ -53,5 +53,37 @@
   onScroll();
   window.addEventListener('scroll', onScroll, { passive: true });
 
+
+  // Modo claro / oscuro: se recuerda la elección y, si no hay, se sigue al sistema
+  const root = document.documentElement;
+  const themeBtn = document.querySelector('.theme-btn');
+  const themeMeta = document.querySelector('meta[name="theme-color"]');
+  const syncThemeUi = () => {
+    const light = root.dataset.theme === 'light';
+    themeBtn.setAttribute('aria-pressed', String(light));
+    themeBtn.setAttribute('aria-label', light ? 'Cambiar a modo oscuro' : 'Cambiar a modo claro');
+    if (themeMeta) themeMeta.setAttribute('content', light ? '#f6f9fc' : '#020617');
+  };
+  syncThemeUi();
+  themeBtn.addEventListener('click', () => {
+    const next = root.dataset.theme === 'light' ? 'dark' : 'light';
+    root.classList.add('theme-anim');
+    root.dataset.theme = next;
+    try { localStorage.setItem('kapital-theme', next); } catch (e) { /* sin almacenamiento */ }
+    syncThemeUi();
+    setTimeout(() => root.classList.remove('theme-anim'), 350);
+  });
+
+  // Proceso de selección: la ruta se dibuja una vez al llegar a la sección
+  const steps = document.getElementById('steps');
+  if ('IntersectionObserver' in window) {
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach((en) => { if (en.isIntersecting) { en.target.classList.add('in'); io.unobserve(en.target); } });
+    }, { threshold: 0.35 });
+    io.observe(steps);
+  } else {
+    steps.classList.add('in');
+  }
+
   document.getElementById('year').textContent = new Date().getFullYear();
 })();
