@@ -1,0 +1,7 @@
+.agents/
+.claude/
+skills-lock.json
+BRIEF.md
+.taste-skill/
+.DS_Store
+Thumbs.db
