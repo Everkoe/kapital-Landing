@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="es-PE" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Página no encontrada | Kapital</title>
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#020617">
+  <script>
+    (function () {
+      var t;
+      try { t = localStorage.getItem('kapital-theme'); } catch (e) {}
+      if (t !== 'light' && t !== 'dark') {
+        t = window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+      }
+      document.documentElement.setAttribute('data-theme', t);
+    })();
+  </script>
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/styles.css">
+  <style>
+    .lost{min-height:100svh;display:grid;align-content:center;gap:var(--s-300);padding:var(--s-900) var(--gutter)}
+    .lost .px{margin-bottom:var(--s-200)}
+    .lost .btn{justify-self:start}
+  </style>
+</head>
+<body>
+  <svg width="0" height="0" class="sr-svg" aria-hidden="true" focusable="false">
+    <symbol id="px" viewBox="0 0 76 60">
+      <rect x="32" y="0" width="12" height="12" fill="#28b6a3"/>
+      <rect x="64" y="0" width="12" height="12" fill="#2b8ae0"/>
+      <rect x="16" y="16" width="12" height="12" fill="#28b6a3"/>
+      <rect x="48" y="16" width="12" height="12" fill="#2b8ae0"/>
+      <rect x="0" y="32" width="12" height="12" fill="#28b6a3"/>
+      <rect x="32" y="32" width="12" height="12" fill="#2b8ae0"/>
+      <rect x="16" y="48" width="12" height="12" fill="#2b8ae0"/>
+    </symbol>
+  </svg>
+  <main class="lost">
+    <svg class="px" aria-hidden="true"><use href="#px"/></svg>
+    <h1 class="heading-1"><span class="ln"><span>Error 404: esta ruta no existe.</span></span></h1>
+    <p class="body-7">La página que buscas se movió o ya no está disponible. Vuelve al inicio y te llevamos a donde necesitas.</p>
+    <a class="btn btn-primary btn-lg" href="/">Volver al inicio</a>
+  </main>
+</body>
+</html>

@@ -1,58 +1,56 @@
 (() => {
   'use strict';
 
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const hasIO = 'IntersectionObserver' in window;
+
   // WhatsApp de Kapital (formato internacional, sin "+"). Confirmar que este es el número de WhatsApp.
   const WA_NUMBER = '51999819871';
   const waUrl = (text) => `https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(text)}`;
+  document.querySelectorAll('[data-wa]').forEach((a) => { a.href = waUrl(a.dataset.wa); });
 
-  // Enlaces de WhatsApp con mensaje prellenado
-  document.querySelectorAll('[data-wa]').forEach((a) => {
-    a.href = waUrl(a.dataset.wa);
-  });
-
-  // Menú móvil
-  const btn = document.querySelector('.menu-btn');
+  // Menú: barra flotante; en móvil se abre como panel a pantalla completa
+  const header = document.querySelector('.site-header');
+  const menuBtn = document.querySelector('.menu-btn');
   const menu = document.getElementById('menu');
   const setMenu = (open) => {
-    menu.classList.toggle('open', open);
-    btn.setAttribute('aria-expanded', String(open));
-    btn.setAttribute('aria-label', open ? 'Cerrar menú' : 'Abrir menú');
+    header.classList.toggle('open', open);
+    menuBtn.setAttribute('aria-expanded', String(open));
+    menuBtn.setAttribute('aria-label', open ? 'Cerrar menú' : 'Abrir menú');
+    document.body.style.overflow = open ? 'hidden' : '';
   };
-  btn.addEventListener('click', () => setMenu(!menu.classList.contains('open')));
+  menuBtn.addEventListener('click', () => setMenu(!header.classList.contains('open')));
   menu.addEventListener('click', (e) => { if (e.target.closest('a')) setMenu(false); });
-  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') setMenu(false); });
-
-  // Formulario: arma el mensaje y abre WhatsApp (sitio estático, sin backend)
-  const form = document.getElementById('cotizar');
-  const msg = form.querySelector('.form-msg');
-  form.addEventListener('submit', (e) => {
-    e.preventDefault();
-    const data = new FormData(form);
-    const missing = ['nombre', 'empresa', 'servicio'].filter((k) => !String(data.get(k) || '').trim());
-    form.querySelectorAll('[aria-invalid]').forEach((el) => el.removeAttribute('aria-invalid'));
-    if (missing.length) {
-      missing.forEach((k) => form.elements[k].setAttribute('aria-invalid', 'true'));
-      msg.textContent = 'Completa nombre, empresa y servicio de interés.';
-      form.elements[missing[0]].focus();
-      return;
-    }
-    msg.textContent = '';
-    const lines = [
-      'Hola Kapital, quisiera una cotización.',
-      `Nombre: ${data.get('nombre').trim()}`,
-      `Empresa: ${data.get('empresa').trim()}`,
-      `Servicio: ${data.get('servicio')}`,
-    ];
-    const extra = String(data.get('mensaje') || '').trim();
-    if (extra) lines.push(`Mensaje: ${extra}`);
-    window.open(waUrl(lines.join('\n')), '_blank', 'noopener');
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && header.classList.contains('open')) { setMenu(false); menuBtn.focus(); }
   });
 
-  const header = document.querySelector('.site-header');
-  const onScroll = () => header.classList.toggle('scrolled', window.scrollY > 24);
+  // Cabecera: se esconde al bajar y vuelve al subir; la foto del hero se mueve más lento que la página
+  const HIDE_AFTER = 480;
+  const heroImg = document.querySelector('.hero-photo img');
+  const heroText = document.querySelector('.hero-text');
+  let lastY = window.scrollY;
+  let scrollTicking = false;
+  const onScroll = () => {
+    scrollTicking = false;
+    const y = window.scrollY;
+    header.classList.toggle('scrolled', y > 24);
+    const goingDown = y > lastY + 4;
+    const goingUp = y < lastY - 4;
+    const busy = header.classList.contains('open') || header.contains(document.activeElement);
+    if (goingDown && y > HIDE_AFTER && !busy) header.classList.add('away');
+    else if (goingUp || y <= HIDE_AFTER) header.classList.remove('away');
+    if (goingDown || goingUp) lastY = y;
+    if (!reduceMotion && heroImg && y < window.innerHeight * 1.2) {
+      heroImg.style.translate = `0 ${(y * 0.3).toFixed(1)}px`;
+      heroText.style.opacity = String(Math.max(1 - y / (window.innerHeight * 0.75), 0));
+    }
+  };
   onScroll();
-  window.addEventListener('scroll', onScroll, { passive: true });
-
+  window.addEventListener('scroll', () => {
+    if (!scrollTicking) { scrollTicking = true; requestAnimationFrame(onScroll); }
+  }, { passive: true });
+  header.addEventListener('focusin', () => header.classList.remove('away'));
 
   // Modo claro / oscuro: se recuerda la elección y, si no hay, se sigue al sistema
   const root = document.documentElement;
@@ -74,20 +72,76 @@
     setTimeout(() => root.classList.remove('theme-anim'), 350);
   });
 
-  // Proceso de selección: la ruta se dibuja una vez al llegar a la sección
-  const steps = document.getElementById('steps');
-  if ('IntersectionObserver' in window) {
+  // Formulario: arma el mensaje y abre WhatsApp (sitio estático, sin backend)
+  const form = document.getElementById('cotizar');
+  const msg = form.querySelector('.form-msg');
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const data = new FormData(form);
+    const missing = ['nombre', 'empresa', 'servicio'].filter((k) => !String(data.get(k) || '').trim());
+    form.querySelectorAll('[aria-invalid]').forEach((el) => el.removeAttribute('aria-invalid'));
+    if (missing.length) {
+      missing.forEach((k) => form.elements[k].setAttribute('aria-invalid', 'true'));
+      msg.textContent = 'Completa nombre, empresa y servicio de interés para continuar.';
+      form.elements[missing[0]].focus();
+      return;
+    }
+    msg.textContent = '';
+    const lines = [
+      'Hola Kapital, quisiera una cotización.',
+      `Nombre: ${data.get('nombre').trim()}`,
+      `Empresa: ${data.get('empresa').trim()}`,
+      `Servicio: ${data.get('servicio')}`,
+    ];
+    const extra = String(data.get('mensaje') || '').trim();
+    if (extra) lines.push(`Mensaje: ${extra}`);
+    window.open(waUrl(lines.join('\n')), '_blank', 'noopener');
+  });
+
+  // Aparición de secciones: una sola vez, al entrar en pantalla
+  const once = (els, cls, options) => {
+    if (!hasIO) { els.forEach((el) => el.classList.add(cls)); return; }
     const io = new IntersectionObserver((entries) => {
-      entries.forEach((en) => { if (en.isIntersecting) { en.target.classList.add('in'); io.unobserve(en.target); } });
-    }, { threshold: 0.35 });
-    io.observe(steps);
-  } else {
-    steps.classList.add('in');
+      entries.forEach((en) => {
+        if (en.isIntersecting) { en.target.classList.add(cls); io.unobserve(en.target); }
+      });
+    }, options);
+    els.forEach((el) => io.observe(el));
+  };
+  once([...document.querySelectorAll('.reveal')], 'in', { threshold: 0.12 });
+  once([document.getElementById('steps')], 'in', { threshold: 0.35 });
+
+  // Listas que entran una a una y fotos que se descubren con el corte diagonal de la K
+  if (!reduceMotion) {
+    const groups = [...document.querySelectorAll('.trio, .svc-panel, .day-line, .how, .reasons, .quotes, .faq-list, .contact-list, .steps')];
+    groups.forEach((g) => {
+      g.classList.add('stg');
+      [...g.children].forEach((child, i) => child.style.setProperty('--i', String(Math.min(i, 8))));
+    });
+    once(groups, 'in', { threshold: 0.15 });
+    const photos = [...document.querySelectorAll('.about-photo, .svc-panel .frame')];
+    photos.forEach((p) => p.classList.add('wipe'));
+    once(photos, 'in', { threshold: 0.3 });
   }
 
-  // Servicios: el índice marca la sección visible
+  // Menú: marca la sección visible
+  const navLinks = [...menu.querySelectorAll('a[href^="#"]')];
+  if (hasIO) {
+    const no = new IntersectionObserver((entries) => {
+      entries.forEach((en) => {
+        if (!en.isIntersecting) return;
+        navLinks.forEach((a) => {
+          if (a.getAttribute('href') === '#' + en.target.id) a.setAttribute('aria-current', 'true');
+          else a.removeAttribute('aria-current');
+        });
+      });
+    }, { rootMargin: '-45% 0px -50% 0px' });
+    navLinks.forEach((a) => { const s = document.querySelector(a.getAttribute('href')); if (s) no.observe(s); });
+  }
+
+  // Servicios: el índice marca el servicio visible
   const svcLinks = [...document.querySelectorAll('.svc-index a')];
-  if (svcLinks.length && 'IntersectionObserver' in window) {
+  if (svcLinks.length && hasIO) {
     const so = new IntersectionObserver((entries) => {
       entries.forEach((en) => {
         if (!en.isIntersecting) return;
@@ -95,6 +149,28 @@
       });
     }, { rootMargin: '-35% 0px -55% 0px' });
     document.querySelectorAll('.svc-panel').forEach((p) => so.observe(p));
+  }
+
+  // Frase principal: cada palabra se enciende al cruzar la mitad de la pantalla
+  const tagline = document.querySelector('[data-words]');
+  if (tagline && !reduceMotion) {
+    const words = tagline.textContent.trim().split(/\s+/);
+    const full = tagline.textContent.trim();
+    tagline.innerHTML = `<span class="sr-only">${full}</span>` + words.map((w) => `<span class="w" aria-hidden="true">${w}</span>`).join(' ');
+    const spans = [...tagline.querySelectorAll('.w')];
+    let ticking = false;
+    const update = () => {
+      ticking = false;
+      const r = tagline.getBoundingClientRect();
+      const vh = window.innerHeight;
+      const progress = Math.min(Math.max((vh * 0.7 - r.top) / (r.height + vh * 0.2), 0), 1);
+      const lit = Math.round(progress * spans.length);
+      spans.forEach((s, i) => s.classList.toggle('on', i < lit));
+    };
+    window.addEventListener('scroll', () => {
+      if (!ticking) { ticking = true; requestAnimationFrame(update); }
+    }, { passive: true });
+    update();
   }
 
   // Flota: pestañas con teclado
@@ -128,29 +204,7 @@
       pauseBtn.textContent = p ? 'Reanudar' : 'Pausar';
     };
     pauseBtn.addEventListener('click', () => setPaused(pauseBtn.getAttribute('aria-pressed') !== 'true'));
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) setPaused(true);
-  }
-
-  // Cifras: cuentan hasta su valor una vez, al entrar en pantalla
-  const nums = [...document.querySelectorAll('[data-to]')];
-  const fmt = (n) => n >= 10000 ? n.toLocaleString('es-PE').replace(/[.,]/g, ' ') : String(n);
-  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  if (nums.length && !reduce && 'IntersectionObserver' in window) {
-    const run = (el) => {
-      const to = Number(el.dataset.to);
-      const t0 = performance.now();
-      const dur = 1400;
-      const tick = (t) => {
-        const p = Math.min((t - t0) / dur, 1);
-        el.textContent = fmt(Math.round(to * (1 - Math.pow(1 - p, 3))));
-        if (p < 1) requestAnimationFrame(tick);
-      };
-      requestAnimationFrame(tick);
-    };
-    const co = new IntersectionObserver((entries) => {
-      entries.forEach((en) => { if (en.isIntersecting) { run(en.target); co.unobserve(en.target); } });
-    }, { threshold: 0.6 });
-    nums.forEach((el) => { el.textContent = '0'; co.observe(el); });
+    if (reduceMotion) setPaused(true);
   }
 
   document.getElementById('year').textContent = new Date().getFullYear();

@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Kapital | Transporte corporativo en Lima, Perú</title>
-  <meta name="description" content="Kapital: transporte de personal, taxi remisse y delivery courier para empresas en el Perú. Desde 2010, con unidades de 4 a 60 pasajeros, disponibles las 24 horas.">
+  <meta name="description" content="Transporte de personal, taxi remisse y delivery courier para empresas en Lima. Desde 2010, las 24 horas, con unidades de 4 a 60 pasajeros y monitoreo de cada servicio.">
   <meta name="theme-color" content="#020617">
   <script>
     (function () {
@@ -27,8 +27,10 @@
   <meta property="og:description" content="Transporte de personal, taxi remisse y delivery courier. Desde 2010, las 24 horas, los 365 días del año.">
   <meta property="og:image" content="https://kapitalbusiness.pe/assets/home-kapital.jpg">
   <meta name="twitter:card" content="summary_large_image">
-  <link rel="preload" href="assets/fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="assets/home-kapital.jpg" as="image">
+  <link rel="preload" href="assets/fonts/manrope-latin-wght.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/lima-miraflores.jpg" as="image">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Michroma&text=APITL&display=swap">
   <link rel="stylesheet" href="styles.css">
   <script type="application/ld+json">
   {
@@ -58,8 +60,34 @@
     ]
   }
   </script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      { "@type": "Question", "name": "¿En qué horario atienden?", "acceptedAnswer": { "@type": "Answer", "text": "De lunes a domingo y feriados, las 24 horas." } },
+      { "@type": "Question", "name": "¿Qué capacidad tienen sus unidades?", "acceptedAnswer": { "@type": "Answer", "text": "De 4 a 60 pasajeros: autos y SUV, vans y minivans de 7 a 15 asientos, Sprinter para 20 personas y buses corporativos para 40 colaboradores o más. Para entregas usamos motos lineales." } },
+      { "@type": "Question", "name": "¿Puedo saber dónde está cada servicio?", "acceptedAnswer": { "@type": "Answer", "text": "Sí. Programamos, ruteamos y monitoreamos cada servicio desde nuestra intranet y app, con rastreo en tiempo real." } },
+      { "@type": "Question", "name": "¿Cómo seleccionan a sus conductores?", "acceptedAnswer": { "@type": "Answer", "text": "Pasan una prueba psicotécnica, verificación de antecedentes, de puntos de conducción y papeletas, una entrevista psicológica y una certificación de valores con polígrafo." } },
+      { "@type": "Question", "name": "¿Hacen envíos fuera de Lima?", "acceptedAnswer": { "@type": "Answer", "text": "Sí. Con nuestro servicio de delivery courier tramitamos envíos al interior y al exterior del país." } },
+      { "@type": "Question", "name": "¿Cómo controlo el gasto en transporte?", "acceptedAnswer": { "@type": "Answer", "text": "Trabajamos con control por centro de costos, para reducir el valor per cápita por usuario." } },
+      { "@type": "Question", "name": "¿Cómo solicito una cotización?", "acceptedAnswer": { "@type": "Answer", "text": "Completa el formulario de esta página, escríbenos por WhatsApp o envía un correo a informes@kapitalbusiness.pe." } }
+    ]
+  }
+  </script>
 </head>
 <body>
+  <svg width="0" height="0" class="sr-svg" aria-hidden="true" focusable="false">
+    <symbol id="px" viewBox="0 0 76 60">
+      <rect x="32" y="0" width="12" height="12" fill="#28b6a3"/>
+      <rect x="64" y="0" width="12" height="12" fill="#2b8ae0"/>
+      <rect x="16" y="16" width="12" height="12" fill="#28b6a3"/>
+      <rect x="48" y="16" width="12" height="12" fill="#2b8ae0"/>
+      <rect x="0" y="32" width="12" height="12" fill="#28b6a3"/>
+      <rect x="32" y="32" width="12" height="12" fill="#2b8ae0"/>
+      <rect x="16" y="48" width="12" height="12" fill="#2b8ae0"/>
+    </symbol>
+  </svg>
   <a class="skip" href="#contenido">Saltar al contenido</a>
 
   <header class="site-header" id="top">
@@ -67,12 +95,12 @@
       <img src="assets/logo.png" alt="" width="252" height="256"><span>apital</span>
     </a>
     <nav id="menu" class="menu" aria-label="Principal">
-      <a href="#nosotros">Nosotros</a>
-      <a href="#servicios">Servicios</a>
-      <a href="#unidades">Unidades</a>
-      <a href="#conductores">Conductores</a>
-      <a href="#contacto">Contacto</a>
-      <a class="btn btn-line" href="https://cloudnelica.com/kapital/intranet/default.asp" rel="noopener">Iniciar sesión</a>
+      <a href="#nosotros" style="--i:0">Nosotros</a>
+      <a href="#servicios" style="--i:1">Servicios</a>
+      <a href="#unidades" style="--i:2">Unidades</a>
+      <a href="#preguntas" style="--i:3">Preguntas</a>
+      <a href="#contacto" style="--i:4">Contacto</a>
+      <a class="menu-login" href="https://cloudnelica.com/kapital/intranet/default.asp" rel="noopener" style="--i:5">Iniciar sesión</a>
     </nav>
     <div class="tools">
       <button class="theme-btn" type="button" aria-label="Cambiar a modo claro" aria-pressed="false">
@@ -87,78 +115,59 @@
 
   <main id="contenido">
     <section class="hero">
-      <div class="hero-stage">
-        <img class="hero-bg" src="assets/bus-pasajeros.jpg" alt="Colaboradores viajando en un bus de transporte de personal" width="1600" height="1067" fetchpriority="high">
-        <div class="hero-card live" aria-hidden="true">
-          <span class="pill"><i></i>Servicio en curso</span>
-          <strong>Turno mañana · 06:30</strong>
-          <span class="meta">Sprinter · 18 de 20 asientos</span>
-          <span class="bar"><b></b></span>
-        </div>
-        <div class="hero-content">
-          <h1>
-            <span class="ln"><span style="--i:0">Transporte</span></span>
-            <span class="ln"><span style="--i:1">corporativo</span></span>
-            <span class="ln accent"><span style="--i:2">para empresas</span></span>
-          </h1>
-          <div class="hero-copy">
-            <p class="lead">Desde 2010 movilizamos personal, ejecutivos y entregas en todo Lima, con unidades de 4 a 60 pasajeros.</p>
-            <div class="cta-row">
-          <a class="btn btn-primary" href="#contacto">Solicitar cotización</a>
-          <a class="btn btn-line" data-wa="Hola Kapital, quisiera cotizar un servicio de transporte para mi empresa." href="https://wa.me/51999819871" rel="noopener">Escribir por WhatsApp</a>
-        </div>
-          </div>
+      <div class="hero-text">
+        <svg class="px px-hero" viewBox="0 0 76 60" aria-hidden="true"><rect style="--i:0" x="32" y="0" width="12" height="12" fill="#28b6a3"/><rect style="--i:1" x="64" y="0" width="12" height="12" fill="#2b8ae0"/><rect style="--i:2" x="16" y="16" width="12" height="12" fill="#28b6a3"/><rect style="--i:3" x="48" y="16" width="12" height="12" fill="#2b8ae0"/><rect style="--i:4" x="0" y="32" width="12" height="12" fill="#28b6a3"/><rect style="--i:5" x="32" y="32" width="12" height="12" fill="#2b8ae0"/><rect style="--i:6" x="16" y="48" width="12" height="12" fill="#2b8ae0"/></svg>
+        <h1 class="heading-1 hero-title">
+          <span class="ln"><span>Tu gente llega a tiempo.</span></span>
+          <span class="ln"><span>Del camino nos encargamos.</span></span>
+        </h1>
+        <p class="hero-sub body-7">Transporte corporativo en Lima desde 2010: traslado de personal, taxi remisse y delivery courier, en unidades de 4 a 60 pasajeros y las 24 horas.</p>
+        <div class="hero-cta">
+          <a class="btn btn-primary btn-lg" href="#contacto">Solicitar cotización</a>
+          <p class="proof caption-1">Más de <strong>350&nbsp;000 usuarios</strong> han viajado con Kapital.</p>
         </div>
       </div>
+      <figure class="hero-photo">
+        <img src="assets/lima-miraflores.jpg" alt="Malecón de Miraflores y la Costa Verde, en Lima, al atardecer" width="2000" height="1281" fetchpriority="high">
+      </figure>
       <ul class="facts">
-        <li><strong>Desde 2010</strong> en transporte corporativo</li>
-        <li><strong>24 horas</strong> los 365 días del año</li>
-        <li><strong>4 a 60</strong> pasajeros por unidad</li>
-        <li><strong>Lima</strong> con envíos a todo el país</li>
+        <li><strong>Desde 2010</strong>en transporte corporativo</li>
+        <li><strong>24 horas</strong>los 365 días del año</li>
+        <li><strong>4 a 60</strong>pasajeros por unidad</li>
+        <li><strong>Lima</strong>con envíos a todo el país</li>
       </ul>
     </section>
 
-    <section class="section" id="nosotros">
-      <div class="about">
-        <h2>Empresa peruana de transporte corporativo</h2>
-        <div class="about-text">
-          <p>Somos especialistas en movilidad para empresas: traslado de personal, taxi remisse y entregas inmediatas por delivery en todo Lima.</p>
-          <p>Nuestro principal reto es brindarte siempre la mejor atención, con seguridad y confianza en cada trayecto.</p>
-        </div>
-      </div>
-      <ul class="stats">
-        <li><strong><span data-to="100">100</span>+</strong><span>conductores afiliados</span></li>
-        <li><strong><span data-to="1000">1000</span>+</strong><span>pasajeros movilizados cada día</span></li>
-        <li><strong><span data-to="350000">350 000</span>+</strong><span>usuarios han viajado con Kapital</span></li>
-      </ul>
-      <div class="trio">
-        <div>
-          <h3>Visión</h3>
-          <p>Ser un referente en nuestro campo, convirtiéndonos en el mejor aliado estratégico para nuestros clientes.</p>
-        </div>
-        <div>
-          <h3>Misión</h3>
-          <p>Proveer soluciones integrales en el transporte del personal y delivery courier mediante una gestión eficiente, innovadora y sostenible.</p>
-        </div>
-        <div>
-          <h3>Valores</h3>
-          <p>Compromiso, seguridad, respeto, puntualidad, responsabilidad social e innovación.</p>
-        </div>
+    <section class="section about reveal" id="nosotros">
+      <figure class="about-photo k-cut">
+        <img src="assets/kapital_1.jpg" alt="Conductor de Kapital trasladando a una pasajera" width="400" height="400" loading="lazy">
+      </figure>
+      <div class="about-body">
+        <h2 class="heading-2">Movemos a la gente que mueve a tu empresa</h2>
+        <p class="body-7">Somos una empresa peruana especialista en movilidad corporativa. Nos ocupamos del traslado de tu personal, de tus ejecutivos y de tus entregas, con seguridad y confianza en cada trayecto.</p>
+        <p class="about-figures heading-5">Más de <strong>100 conductores afiliados</strong> trasladan cada día a más de <strong>1000 pasajeros</strong>.</p>
+        <dl class="trio">
+          <div><dt class="title-2">Visión</dt><dd>Ser un referente en nuestro campo, convirtiéndonos en el mejor aliado estratégico para nuestros clientes.</dd></div>
+          <div><dt class="title-2">Misión</dt><dd>Proveer soluciones integrales en el transporte del personal y delivery courier mediante una gestión eficiente, innovadora y sostenible.</dd></div>
+          <div><dt class="title-2">Valores</dt><dd>Compromiso, seguridad, respeto, puntualidad, responsabilidad social e innovación.</dd></div>
+        </dl>
       </div>
     </section>
 
-    <section class="section alt flush" id="servicios">
-      <h2 class="sec-title">Servicios de transporte corporativo</h2>
+    <section class="section alt" id="servicios">
       <div class="svc-layout">
-        <ol class="svc-index" aria-label="Servicios">
-          <li><a href="#svc-personal" class="active">Transporte de personal</a></li>
-          <li><a href="#svc-taxi">Taxi remisse</a></li>
-          <li><a href="#svc-courier">Delivery courier</a></li>
-        </ol>
+        <div class="svc-side">
+          <h2 class="heading-2">Tres formas de mover a tu empresa</h2>
+          <ol class="svc-index" aria-label="Servicios">
+            <li><a href="#svc-personal" class="active">Transporte de personal</a></li>
+            <li><a href="#svc-taxi">Taxi remisse</a></li>
+            <li><a href="#svc-courier">Delivery courier</a></li>
+          </ol>
+        </div>
         <div class="svc-list">
           <article class="svc-panel" id="svc-personal">
-            <div class="frame"><img src="assets/home-kapital.jpg" alt="Conductor de Kapital recibiendo a un pasajero" width="500" height="600" loading="lazy"></div>
-            <h3>Transporte de personal</h3>
+            <div class="frame k-cut"><img src="assets/home-kapital.jpg" alt="Conductor de Kapital recibiendo a un pasajero" width="500" height="600" loading="lazy"></div>
+            <h3 class="heading-3">Transporte de personal</h3>
             <p>Gestionamos el traslado diario de los colaboradores de tu empresa, con cuidado especial en cada trayecto.</p>
             <ul class="ticks">
               <li>Programación, ruteo y monitoreo desde nuestra intranet y app.</li>
@@ -167,8 +176,8 @@
             </ul>
           </article>
           <article class="svc-panel" id="svc-taxi">
-            <div class="frame"><img src="assets/ejecutivo.jpg" alt="Ejecutivo junto a un auto de alta gama" width="1600" height="1067" loading="lazy"></div>
-            <h3>Taxi remisse</h3>
+            <div class="frame k-cut"><img src="assets/taxi_remisse.jpg" alt="Conductor de Kapital junto a un sedán negro de la flota" width="400" height="400" loading="lazy"></div>
+            <h3 class="heading-3">Taxi remisse</h3>
             <p>Movilidad segura y a tiempo para los ejecutivos y colaboradores de tu empresa, de manera individual y personalizada.</p>
             <ul class="ticks">
               <li>Traslados para ejecutivos y colaboradores.</li>
@@ -177,8 +186,8 @@
             </ul>
           </article>
           <article class="svc-panel" id="svc-courier">
-            <div class="frame"><img src="assets/courier.jpg" alt="Repartidor en moto realizando una entrega" width="1600" height="1140" loading="lazy"></div>
-            <h3>Delivery courier</h3>
+            <div class="frame k-cut"><img src="assets/delivery_courier.jpg" alt="Motorizados de Kapital con uniforme y casco" width="400" height="400" loading="lazy"></div>
+            <h3 class="heading-3">Delivery courier</h3>
             <p>Nos encargamos de que tus entregas lleguen a tiempo y con seguridad a cada cliente, y tramitamos envíos al interior y exterior del país.</p>
             <ul class="ticks">
               <li>Courier In House para empresas.</li>
@@ -190,88 +199,114 @@
       </div>
     </section>
 
-    <section class="platform" id="plataforma">
+    <section class="section day reveal" id="un-dia" aria-labelledby="day-t">
+      <div class="day-head">
+        <h2 class="heading-2" id="day-t">Un día con Kapital</h2>
+        <p class="body-7">Así se ve una jornada de servicio, de la madrugada a la medianoche. Los horarios son de ejemplo.</p>
+      </div>
+      <div class="day-track">
+        <span class="day-runner" aria-hidden="true"></span>
+        <ol class="day-line">
+          <li style="--sky:#172554"><span class="sky" aria-hidden="true"></span><time class="heading-4">05:30</time><h3 class="title-1">Recojo del turno mañana</h3><p>Transporte de personal en bus corporativo, con ruta y horario programados.</p></li>
+          <li style="--sky:#1d4ed8"><span class="sky" aria-hidden="true"></span><time class="heading-4">08:15</time><h3 class="title-1">Ejecutivo al aeropuerto</h3><p>Taxi remisse en un auto de alta gama, puerta a puerta.</p></li>
+          <li style="--sky:#28b6a3"><span class="sky" aria-hidden="true"></span><time class="heading-4">11:40</time><h3 class="title-1">Documentos urgentes</h3><p>Courier Express en moto lineal para un envío rápido.</p></li>
+          <li style="--sky:#0e7490"><span class="sky" aria-hidden="true"></span><time class="heading-4">18:30</time><h3 class="title-1">Retorno del turno</h3><p>Sprinter para 20 personas, con monitoreo en tiempo real.</p></li>
+          <li style="--sky:#0b1224"><span class="sky" aria-hidden="true"></span><time class="heading-4">23:00</time><h3 class="title-1">Turno noche</h3><p>Van para el equipo de noche. El servicio sigue las 24 horas.</p></li>
+        </ol>
+      </div>
+    </section>
+
+    <section class="section tagline" aria-label="Nuestro compromiso">
+      <p class="tagline-text heading-2" data-words>Cada trayecto está programado, ruteado y monitoreado, para que tu gente llegue segura y tú sepas siempre dónde está.</p>
+    </section>
+
+    <section class="platform reveal" id="plataforma">
       <div class="platform-text">
-        <h2>Cada servicio, programado y monitoreado</h2>
-        <p>Gestionamos el transporte de personal con un sistema, intranet y app, para la programación, el ruteo y el monitoreo del servicio.</p>
-        <ul class="ticks">
-          <li>Programación de rutas y horarios.</li>
-          <li>Ruteo de cada servicio.</li>
-          <li>Monitoreo y rastreo en tiempo real.</li>
-          <li>Control por centro de costos.</li>
-        </ul>
-        <a class="btn btn-solid-light" href="https://cloudnelica.com/kapital/intranet/default.asp" rel="noopener">Ingresar a la intranet</a>
+        <h2 class="heading-2">Siempre sabes dónde está tu gente</h2>
+        <ol class="how">
+          <li><h3 class="title-1">Cuéntanos tu operación</h3><p>Horarios, sedes y cantidad de colaboradores que necesitas movilizar.</p></li>
+          <li><h3 class="title-1">Programamos rutas y unidades</h3><p>Desde nuestra intranet asignamos la unidad adecuada, de 4 a 60 pasajeros.</p></li>
+          <li><h3 class="title-1">Sigues cada servicio</h3><p>Monitoreo y rastreo en tiempo real, con control por centro de costos.</p></li>
+        </ol>
+        <a class="btn btn-ghost" href="https://cloudnelica.com/kapital/intranet/default.asp" rel="noopener">Ingresar a la intranet</a>
       </div>
       <figure class="map">
         <svg viewBox="0 0 640 520" role="img" aria-label="Vista ilustrativa de tres rutas con vehículos en movimiento sobre un plano de calles">
-          <rect width="640" height="520" rx="10" fill="#0b1224"/>
+          <rect width="640" height="520" rx="12" fill="#0b1224"/>
           <g fill="none" stroke="#16223d" stroke-width="14" stroke-linecap="round">
             <path d="M60 110H600M60 230H600M60 350H600M60 460H600"/>
             <path d="M120 50V480M260 50V480M400 50V480M540 50V480"/>
             <path d="M60 300 220 170 380 300 580 150" stroke-width="9"/>
           </g>
-          <g fill="none" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" opacity=".95">
+          <g fill="none" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
             <path id="r1" d="M120 460V350H260V230H400V110H540" stroke="#28b6a3"/>
             <path id="r2" d="M540 460V350H400V230H260V110H120" stroke="#38bdf8"/>
             <path id="r3" d="M120 110H260V230H540V350" stroke="#10b981" stroke-dasharray="2 9"/>
           </g>
           <g fill="#0b1224" stroke-width="3">
-            <circle cx="120" cy="460" r="7" stroke="#28b6a3"/><circle cx="260" cy="230" r="7" stroke="#28b6a3"/><circle cx="540" cy="110" r="7" stroke="#28b6a3"/>
-            <circle cx="540" cy="460" r="7" stroke="#38bdf8"/><circle cx="400" cy="350" r="7" stroke="#38bdf8"/><circle cx="120" cy="110" r="7" stroke="#38bdf8"/>
-            <circle cx="540" cy="350" r="7" stroke="#10b981"/><circle cx="260" cy="110" r="7" stroke="#10b981"/>
+            <rect x="113" y="453" width="14" height="14" stroke="#28b6a3"/><rect x="253" y="223" width="14" height="14" stroke="#28b6a3"/><rect x="533" y="103" width="14" height="14" stroke="#28b6a3"/>
+            <rect x="533" y="453" width="14" height="14" stroke="#38bdf8"/><rect x="393" y="343" width="14" height="14" stroke="#38bdf8"/><rect x="113" y="103" width="14" height="14" stroke="#38bdf8"/>
+            <rect x="533" y="343" width="14" height="14" stroke="#10b981"/><rect x="253" y="103" width="14" height="14" stroke="#10b981"/>
           </g>
           <g class="veh" fill="#f8fafc">
-            <g><circle r="14" fill="#28b6a3" opacity=".25"/><circle r="6"/><animateMotion dur="14s" repeatCount="indefinite"><mpath href="#r1"/></animateMotion></g>
-            <g><circle r="14" fill="#38bdf8" opacity=".25"/><circle r="6"/><animateMotion dur="17s" begin="-6s" repeatCount="indefinite"><mpath href="#r2"/></animateMotion></g>
-            <g><circle r="14" fill="#10b981" opacity=".25"/><circle r="6"/><animateMotion dur="12s" begin="-3s" repeatCount="indefinite"><mpath href="#r3"/></animateMotion></g>
+            <g><rect x="-7" y="-7" width="14" height="14"/><animateMotion dur="14s" repeatCount="indefinite"><mpath href="#r1"/></animateMotion></g>
+            <g><rect x="-7" y="-7" width="14" height="14"/><animateMotion dur="17s" begin="-6s" repeatCount="indefinite"><mpath href="#r2"/></animateMotion></g>
+            <g><rect x="-7" y="-7" width="14" height="14"/><animateMotion dur="12s" begin="-3s" repeatCount="indefinite"><mpath href="#r3"/></animateMotion></g>
           </g>
-          <g font-family="Inter,system-ui,sans-serif" font-size="13" font-weight="600" fill="#94a3b8">
-            <text x="132" y="482">Ruta 1</text><text x="552" y="482">Ruta 2</text><text x="132" y="98">Ruta 3</text>
+          <g font-family="Manrope,system-ui,sans-serif" font-size="13" font-weight="600" fill="#94a3b8">
+            <text x="134" y="484">Ruta 1</text><text x="470" y="484">Ruta 2</text><text x="134" y="96">Ruta 3</text>
           </g>
         </svg>
         <figcaption><span>Vista ilustrativa del monitoreo</span><button class="map-pause" type="button" aria-pressed="false">Pausar</button></figcaption>
       </figure>
+      <ul class="reasons">
+        <li><h3 class="title-2">Seguridad y garantía</h3><p>Conductores con documentación vigente, como SOAT y antecedentes policiales, penales y judiciales.</p></li>
+        <li><h3 class="title-2">Personal profesional</h3><p>Superan un riguroso proceso de selección y son capacitados para ofrecer un servicio integral.</p></li>
+        <li><h3 class="title-2">Protocolos de bioseguridad</h3><p>La salud de clientes y conductores es prioridad en cada servicio.</p></li>
+      </ul>
     </section>
 
-    <section class="section flush" id="unidades">
-      <h2 class="sec-title">Flota para cada necesidad</h2>
+    <section class="section reveal" id="unidades">
       <div class="fleet-view">
-        <div class="fleet-tabs" role="tablist" aria-label="Tipos de unidad" aria-orientation="vertical">
-          <button type="button" role="tab" id="t-bus" aria-controls="p-bus" aria-selected="true" tabindex="0">Bus corporativo</button>
-          <button type="button" role="tab" id="t-sprinter" aria-controls="p-sprinter" aria-selected="false" tabindex="-1">Sprinter</button>
-          <button type="button" role="tab" id="t-van" aria-controls="p-van" aria-selected="false" tabindex="-1">Vans y minivans</button>
-          <button type="button" role="tab" id="t-suv" aria-controls="p-suv" aria-selected="false" tabindex="-1">Autos y SUV</button>
-          <button type="button" role="tab" id="t-auto" aria-controls="p-auto" aria-selected="false" tabindex="-1">Autos de alta gama</button>
-          <button type="button" role="tab" id="t-moto" aria-controls="p-moto" aria-selected="false" tabindex="-1">Motos lineales</button>
+        <div class="fleet-side">
+          <h2 class="heading-2">Una unidad para cada ruta</h2>
+          <div class="fleet-tabs" role="tablist" aria-label="Tipos de unidad" aria-orientation="vertical">
+            <button type="button" role="tab" id="t-bus" aria-controls="p-bus" aria-selected="true" tabindex="0">Bus corporativo</button>
+            <button type="button" role="tab" id="t-sprinter" aria-controls="p-sprinter" aria-selected="false" tabindex="-1">Sprinter</button>
+            <button type="button" role="tab" id="t-van" aria-controls="p-van" aria-selected="false" tabindex="-1">Vans y minivans</button>
+            <button type="button" role="tab" id="t-suv" aria-controls="p-suv" aria-selected="false" tabindex="-1">Autos y SUV</button>
+            <button type="button" role="tab" id="t-auto" aria-controls="p-auto" aria-selected="false" tabindex="-1">Autos de alta gama</button>
+            <button type="button" role="tab" id="t-moto" aria-controls="p-moto" aria-selected="false" tabindex="-1">Motos lineales</button>
+          </div>
         </div>
         <div class="fleet-stage">
           <div class="fleet-panel active" role="tabpanel" id="p-bus" aria-labelledby="t-bus">
-            <img src="assets/Bus-1.png" alt="Bus corporativo" width="300" height="200">
-            <p class="big">40+<span>colaboradores o más</span></p>
+            <div class="fleet-img k-cut"><img src="assets/Bus-1.png" alt="Bus corporativo" width="300" height="200"></div>
+            <p class="big">40 o más<span>colaboradores por unidad</span></p>
             <p>Movilidad exclusiva para transportar de 40 a más colaboradores.</p>
           </div>
           <div class="fleet-panel" role="tabpanel" id="p-sprinter" aria-labelledby="t-sprinter">
-            <img src="assets/Sprinter.png" alt="Sprinter" width="300" height="200" loading="lazy">
+            <div class="fleet-img k-cut"><img src="assets/Sprinter.png" alt="Sprinter" width="300" height="200" loading="lazy"></div>
             <p class="big">20<span>personas</span></p>
             <p>Ideal para equipos de trabajo, con capacidad para 20 personas.</p>
           </div>
           <div class="fleet-panel" role="tabpanel" id="p-van" aria-labelledby="t-van">
-            <img src="assets/Van.png" alt="Vans y minivans" width="300" height="200" loading="lazy">
-            <p class="big">7–15<span>asientos</span></p>
+            <div class="fleet-img k-cut"><img src="assets/Van.png" alt="Vans y minivans" width="300" height="200" loading="lazy"></div>
+            <p class="big">7 a 15<span>asientos</span></p>
             <p>Confort para tus pasajeros, con capacidad de 7 a 15 asientos.</p>
           </div>
           <div class="fleet-panel" role="tabpanel" id="p-suv" aria-labelledby="t-suv">
-            <img src="assets/Suv.png" alt="Autos y SUV" width="300" height="200" loading="lazy">
+            <div class="fleet-img k-cut"><img src="assets/Suv.png" alt="Autos y SUV" width="300" height="200" loading="lazy"></div>
             <p class="big">Individual<span>traslado personalizado</span></p>
             <p>Traslados individuales y personalizados para tu staff.</p>
           </div>
           <div class="fleet-panel" role="tabpanel" id="p-auto" aria-labelledby="t-auto">
-            <img src="assets/Auto.png" alt="Autos de alta gama" width="300" height="200" loading="lazy">
+            <div class="fleet-img k-cut"><img src="assets/Auto.png" alt="Autos de alta gama" width="300" height="200" loading="lazy"></div>
             <p class="big">Ejecutivo<span>viaje elegante y cómodo</span></p>
             <p>Para ejecutivos que buscan un viaje elegante, seguro y cómodo.</p>
           </div>
           <div class="fleet-panel" role="tabpanel" id="p-moto" aria-labelledby="t-moto">
-            <img src="assets/Moto.png" alt="Motos lineales" width="300" height="200" loading="lazy">
+            <div class="fleet-img k-cut"><img src="assets/Moto.png" alt="Motos lineales" width="300" height="200" loading="lazy"></div>
             <p class="big">Entregas<span>rápidas y seguras</span></p>
             <p>Entregas y recojos rápidos y seguros para empresas y eCommerce.</p>
           </div>
@@ -279,80 +314,56 @@
       </div>
     </section>
 
-    <section class="section alt" id="por-que">
-      <h2 class="sec-title">Por qué las empresas eligen Kapital</h2>
-      <div class="bento">
-        <div class="b-exp"><p class="b-num">2010</p><h3>Más de 12 años de experiencia</h3><p>Desde 2010 brindamos movilidad corporativa con calidad y atención personalizada.</p></div>
-        <figure class="b-photo"><img src="assets/kapital_1.jpg" alt="Conductor de Kapital trasladando a una pasajera" width="400" height="400" loading="lazy"><figcaption>Conductores seleccionados y capacitados</figcaption></figure>
-        <div class="b-seg"><h3>Seguridad y garantía</h3><p>Nuestros conductores cuentan con documentación vigente, como SOAT y antecedentes policiales, penales y judiciales.</p></div>
-        <div class="b-pro"><h3>Personal profesional</h3><p>Superan un riguroso proceso de selección y son capacitados para ofrecer un servicio integral.</p></div>
-        <div class="b-ctl"><span class="pill"><i></i>En línea</span><h3>Control en tiempo real</h3><p>Seguimiento y rastreo de cada servicio, para que sepas dónde está tu gente.</p></div>
-        <div class="b-bio"><h3>Protocolos de bioseguridad</h3><p>Cumplimos nuestras políticas de salubridad: la salud de clientes y conductores es prioridad.</p></div>
-        <div class="b-flo"><h3>Flota amplia</h3><p>Desde motos hasta buses corporativos, con la capacidad que tu operación necesita.</p>
-          <div class="chips" aria-hidden="true"><img src="assets/Moto.png" alt="" width="300" height="200" loading="lazy"><img src="assets/Auto.png" alt="" width="300" height="200" loading="lazy"><img src="assets/Van.png" alt="" width="300" height="200" loading="lazy"><img src="assets/Bus-1.png" alt="" width="300" height="200" loading="lazy"></div>
-        </div>
+    <section class="section alt reveal" id="clientes">
+      <div class="quotes">
+        <h2 class="heading-3">Lo que dicen quienes viajan con nosotros</h2>
+        <figure class="quote">
+          <blockquote class="heading-5">Lo recomiendo. Fue una bonita experiencia llegar a tiempo. La atención y recomendaciones que recibí me ayudaron a disfrutar de un viaje seguro y con total tranquilidad.</blockquote>
+          <figcaption><strong>Evelyn Galvez</strong>Globo Azul SAC</figcaption>
+        </figure>
+        <figure class="quote">
+          <blockquote class="heading-5">Tomar un servicio de taxi fue una decisión muy difícil porque sentía mucha desconfianza e inseguridad. Gracias a Kapital mi experiencia fue totalmente confiable y, sobre todo, segura.</blockquote>
+          <figcaption><strong>Julio César Sigil</strong>Durkania Studio</figcaption>
+        </figure>
       </div>
     </section>
 
-    <section class="section" id="clientes">
-      <h2 class="sec-title">Lo que dicen nuestros clientes</h2>
-      <div class="quotes">
-        <div class="quote-lead"><p class="b-num">350 000+</p><p>usuarios han confiado su traslado a Kapital.</p></div>
-        <figure class="quote">
-          <blockquote>Lo recomiendo. Fue una bonita experiencia llegar a tiempo. La atención y recomendaciones que recibí me ayudaron a disfrutar de un viaje seguro y con total tranquilidad.</blockquote>
-          <figcaption><span class="avatar" aria-hidden="true">EG</span><strong>Evelyn Galvez</strong> · Globo Azul SAC</figcaption>
-        </figure>
-        <figure class="quote">
-          <blockquote>Tomar un servicio de taxi fue una decisión muy difícil porque sentía mucha desconfianza e inseguridad. Gracias a Kapital mi experiencia fue totalmente confiable y, sobre todo, segura.</blockquote>
-          <figcaption><span class="avatar" aria-hidden="true">JC</span><strong>Julio César Sigil</strong> · Durkania Studio</figcaption>
-        </figure>
+    <section class="section faq reveal" id="preguntas">
+      <h2 class="heading-2">Preguntas frecuentes</h2>
+      <div class="faq-list">
+        <details><summary class="title-1">¿En qué horario atienden?</summary><p>De lunes a domingo y feriados, las 24 horas.</p></details>
+        <details><summary class="title-1">¿Qué capacidad tienen sus unidades?</summary><p>De 4 a 60 pasajeros: autos y SUV, vans y minivans de 7 a 15 asientos, Sprinter para 20 personas y buses corporativos para 40 colaboradores o más. Para entregas usamos motos lineales.</p></details>
+        <details><summary class="title-1">¿Puedo saber dónde está cada servicio?</summary><p>Sí. Programamos, ruteamos y monitoreamos cada servicio desde nuestra intranet y app, con rastreo en tiempo real.</p></details>
+        <details><summary class="title-1">¿Cómo seleccionan a sus conductores?</summary><p>Pasan una prueba psicotécnica, verificación de antecedentes, de puntos de conducción y papeletas, una entrevista psicológica y una certificación de valores con polígrafo.</p></details>
+        <details><summary class="title-1">¿Hacen envíos fuera de Lima?</summary><p>Sí. Con nuestro servicio de delivery courier tramitamos envíos al interior y al exterior del país.</p></details>
+        <details><summary class="title-1">¿Cómo controlo el gasto en transporte?</summary><p>Trabajamos con control por centro de costos, para reducir el valor per cápita por usuario.</p></details>
+        <details><summary class="title-1">¿Cómo solicito una cotización?</summary><p>Completa el formulario de esta página, escríbenos por WhatsApp o envía un correo a <a href="mailto:informes@kapitalbusiness.pe">informes@kapitalbusiness.pe</a>.</p></details>
       </div>
     </section>
 
     <section class="band" aria-labelledby="band-t">
-      <h2 id="band-t">Movilizando empresas.</h2>
-      <div class="band-side">
-        <p>Cuéntanos qué necesita tu equipo y te enviamos una propuesta a medida.</p>
-        <a class="btn btn-solid-light" href="#contacto">Solicitar cotización</a>
-      </div>
-    </section>
-
-    <section class="section alt" id="conductores">
-      <div class="drivers">
-        <div>
-          <h2>Conductores: sé parte del staff de Kapital</h2>
-          <p>Buscamos conductores con vehículo propio, que se caractericen por su amabilidad, honestidad, puntualidad y respeto a las personas y a las reglas de tránsito.</p>
-          <ul class="ticks">
-            <li>Servicio de calidad, con atención personalizada.</li>
-            <li>Soluciones de movilidad sincronizadas en tiempo real.</li>
-            <li>Tarifas atractivas: altos porcentajes sobre el ticket promedio.</li>
-          </ul>
-          <a class="btn btn-primary" href="https://kapitalbusiness.pe/conductores/" rel="noopener">Registrarme ahora</a>
-        </div>
-        <div class="steps-wrap">
-          <h3>Proceso de selección</h3>
-          <ol class="steps" id="steps">
-            <li>Prueba psicotécnica</li>
-            <li>Verificación de antecedentes</li>
-            <li>Verificación de puntos de conducción y papeletas</li>
-            <li>Entrevista psicológica</li>
-            <li>Certificación de valores con polígrafo</li>
-          </ol>
+      <div class="band-k">
+        <svg class="px px-band" aria-hidden="true"><use href="#px"/></svg>
+        <h2 class="heading-1" id="band-t">Tu equipo, a tiempo.<br>Todos los días.</h2>
+        <div class="band-side">
+          <p class="body-7">Cuéntanos qué necesita tu equipo y te enviamos una propuesta a medida.</p>
+          <a class="btn btn-light" href="#contacto">Solicitar cotización</a>
         </div>
       </div>
     </section>
 
-    <section class="section" id="contacto">
+    <section class="section reveal" id="contacto">
       <div class="contact">
         <div>
-          <h2>Solicita una cotización</h2>
-          <p>Estaremos atentos a tu comunicación y te responderemos a la brevedad posible.</p>
+          <h2 class="heading-2">Solicita una cotización</h2>
+          <p class="body-7">Te respondemos a la brevedad con una propuesta para tu operación.</p>
           <dl class="contact-list">
-            <div><dt>Sede principal</dt><dd>Av. Parque Manuel Gonzales Prada 439, Magdalena. Lima, Perú.</dd></div>
-            <div><dt>Horario de atención</dt><dd>Lunes a domingo y feriados, las 24 horas.</dd></div>
-            <div><dt>Correo</dt><dd><a href="mailto:informes@kapitalbusiness.pe">informes@kapitalbusiness.pe</a></dd></div>
-            <div><dt>Teléfonos</dt><dd><a href="tel:+51937293371">+51 937 293 371</a> · <a href="tel:+51999819871">+51 999 819 871</a></dd></div>
-            <div><dt>Central telefónica</dt><dd><a href="tel:+51987766210">+51 987 766 210</a> · <a href="tel:+51987318932">+51 987 318 932</a></dd></div>
+            <div><dt class="caption-3">Sede principal</dt><dd>Av. Parque Manuel Gonzales Prada 439, Magdalena. Lima, Perú.</dd></div>
+            <div><dt class="caption-3">Horario de atención</dt><dd>Lunes a domingo y feriados, las 24 horas.</dd></div>
+            <div><dt class="caption-3">Correo</dt><dd><a href="mailto:informes@kapitalbusiness.pe">informes@kapitalbusiness.pe</a></dd></div>
+            <div><dt class="caption-3">Teléfonos</dt><dd><a href="tel:+51937293371">+51 937 293 371</a> · <a href="tel:+51999819871">+51 999 819 871</a></dd></div>
+            <div><dt class="caption-3">Central telefónica</dt><dd><a href="tel:+51987766210">+51 987 766 210</a> · <a href="tel:+51987318932">+51 987 318 932</a></dd></div>
+            <div><dt class="caption-3">WhatsApp</dt><dd><a data-wa="Hola Kapital, quisiera cotizar un servicio de transporte para mi empresa." href="https://wa.me/51999819871" rel="noopener">Escribir por WhatsApp</a></dd></div>
           </dl>
         </div>
         <form id="cotizar" class="form" novalidate>
@@ -376,6 +387,31 @@
           <p class="form-msg" role="alert" aria-live="polite"></p>
           <button class="btn btn-primary" type="submit">Enviar por WhatsApp</button>
         </form>
+      </div>
+    </section>
+
+    <section class="section alt reveal" id="conductores">
+      <div class="drivers">
+        <div>
+          <h2 class="heading-3">¿Eres conductor? Únete al staff de Kapital</h2>
+          <p>Buscamos conductores con vehículo propio, que se caractericen por su amabilidad, honestidad, puntualidad y respeto a las personas y a las reglas de tránsito.</p>
+          <ul class="ticks">
+            <li>Servicio de calidad, con atención personalizada.</li>
+            <li>Soluciones de movilidad sincronizadas en tiempo real.</li>
+            <li>Tarifas atractivas: altos porcentajes sobre el ticket promedio.</li>
+          </ul>
+          <a class="btn btn-ghost" href="https://kapitalbusiness.pe/conductores/" rel="noopener">Postular como conductor</a>
+        </div>
+        <div class="steps-wrap">
+          <h3 class="title-1">Proceso de selección</h3>
+          <ol class="steps" id="steps">
+            <li>Prueba psicotécnica</li>
+            <li>Verificación de antecedentes</li>
+            <li>Verificación de puntos de conducción y papeletas</li>
+            <li>Entrevista psicológica</li>
+            <li>Certificación de valores con polígrafo</li>
+          </ol>
+        </div>
       </div>
     </section>
   </main>
@@ -404,7 +440,7 @@
       </nav>
     </div>
     <p class="wordmark" aria-hidden="true"><img src="assets/logo.png" alt="" width="252" height="256" loading="lazy"><span>apital</span></p>
-    <p class="copy">&copy; <span id="year">2026</span> Kapital. Todos los derechos reservados.</p>
+    <p class="copy caption-5">&copy; <span id="year">2026</span> Kapital. Todos los derechos reservados.</p>
   </footer>
 
   <script src="main.js" defer></script>
