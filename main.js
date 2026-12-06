@@ -27,6 +27,8 @@
 
   // Cabecera: se esconde al bajar y vuelve al subir; la foto del hero se mueve más lento que la página
   const HIDE_AFTER = 480;
+  const CLICK_LOCK_MS = 1200;
+  let lockUntil = 0; // tras un clic en el menú: la cabecera no se esconde y la píldora no salta entre secciones
   const heroImg = document.querySelector('.hero-photo img');
   const heroText = document.querySelector('.hero-text');
   let lastY = window.scrollY;
@@ -37,7 +39,7 @@
     header.classList.toggle('scrolled', y > 24);
     const goingDown = y > lastY + 4;
     const goingUp = y < lastY - 4;
-    const busy = header.classList.contains('open') || header.contains(document.activeElement);
+    const busy = header.classList.contains('open') || header.contains(document.activeElement) || Date.now() < lockUntil;
     if (goingDown && y > HIDE_AFTER && !busy) header.classList.add('away');
     else if (goingUp || y <= HIDE_AFTER) header.classList.remove('away');
     if (goingDown || goingUp) lastY = y;
@@ -124,19 +126,46 @@
     once(photos, 'in', { threshold: 0.3 });
   }
 
-  // Menú: marca la sección visible
+  // Menú: marca la sección visible y una píldora se desliza hasta ella
   const navLinks = [...menu.querySelectorAll('a[href^="#"]')];
+  const pill = menu.querySelector('.menu-pill');
+  let currentLink = null;
+  const movePill = (link) => {
+    if (!pill) return;
+    if (!link) { pill.classList.remove('on'); return; }
+    const wasHidden = !pill.classList.contains('on');
+    pill.classList.toggle('instant', wasHidden || reduceMotion);
+    pill.style.setProperty('--x', link.offsetLeft + 'px');
+    pill.style.setProperty('--w', link.offsetWidth + 'px');
+    pill.classList.add('on');
+  };
+  const setCurrent = (link) => {
+    currentLink = link;
+    navLinks.forEach((a) => {
+      if (a === link) a.setAttribute('aria-current', 'true');
+      else a.removeAttribute('aria-current');
+    });
+    movePill(link);
+  };
+  navLinks.forEach((a) => {
+    a.addEventListener('click', () => { lockUntil = Date.now() + CLICK_LOCK_MS; setCurrent(a); });
+    a.addEventListener('mouseenter', () => movePill(a));
+    a.addEventListener('focus', () => movePill(a));
+  });
+  menu.addEventListener('mouseleave', () => movePill(currentLink));
+  menu.addEventListener('focusout', (e) => { if (!menu.contains(e.relatedTarget)) movePill(currentLink); });
+  window.addEventListener('resize', () => movePill(currentLink));
   if (hasIO) {
+    const sections = navLinks.map((a) => document.querySelector(a.getAttribute('href'))).filter(Boolean);
+    const visible = new Set();
     const no = new IntersectionObserver((entries) => {
-      entries.forEach((en) => {
-        if (!en.isIntersecting) return;
-        navLinks.forEach((a) => {
-          if (a.getAttribute('href') === '#' + en.target.id) a.setAttribute('aria-current', 'true');
-          else a.removeAttribute('aria-current');
-        });
-      });
+      entries.forEach((en) => { if (en.isIntersecting) visible.add(en.target); else visible.delete(en.target); });
+      if (Date.now() < lockUntil) return;
+      const active = sections.find((s) => visible.has(s));
+      if (active) setCurrent(navLinks.find((a) => a.getAttribute('href') === '#' + active.id));
+      else if (window.scrollY + window.innerHeight / 2 < sections[0].offsetTop) setCurrent(null);
     }, { rootMargin: '-45% 0px -50% 0px' });
-    navLinks.forEach((a) => { const s = document.querySelector(a.getAttribute('href')); if (s) no.observe(s); });
+    sections.forEach((s) => no.observe(s));
   }
 
   // Servicios: el índice marca el servicio visible
