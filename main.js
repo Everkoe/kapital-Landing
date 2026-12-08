@@ -236,5 +236,57 @@
     if (reduceMotion) setPaused(true);
   }
 
+  // Datos del hero: un cuadro recorre la línea y enciende cada parada justo cuando pasa por ella.
+  // Un solo reloj mueve el cuadro y las paradas, así nunca se desfasan.
+  const facts = document.querySelector('.facts');
+  if (facts && !reduceMotion) {
+    const stops = [...facts.querySelectorAll('li')];
+    const START_MS = 2200;
+    const TRAVEL_MS = 5600;
+    const LOOP_MS = 7000;
+    const HIT_MS = 300;
+    let visible = true;
+    let lastP = -1;
+    new IntersectionObserver(([e]) => { visible = e.isIntersecting; }).observe(facts);
+    const hit = (li) => {
+      li.classList.add('hit');
+      setTimeout(() => li.classList.remove('hit'), HIT_MS);
+    };
+    const tick = (now) => {
+      requestAnimationFrame(tick);
+      if (!visible || now < START_MS) return;
+      const t = (now - START_MS) % LOOP_MS;
+      const p = t < TRAVEL_MS ? t / TRAVEL_MS : 1;
+      if (p < lastP) lastP = -1;
+      stops.forEach((li, k) => {
+        const at = k / stops.length;
+        if (lastP < at && p >= at) hit(li);
+      });
+      lastP = p;
+      facts.style.setProperty('--p', p.toFixed(4));
+      facts.classList.toggle('running', t < TRAVEL_MS);
+    };
+    requestAnimationFrame(tick);
+  }
+
+  // Hero: el número de usuarios cuenta desde 0 al cargar
+  const counter = document.querySelector('.hero-proof .count');
+  if (counter && !reduceMotion) {
+    const target = Number(counter.dataset.to);
+    const COUNT_DELAY_MS = 700;
+    const COUNT_MS = 1800;
+    const fmt = (n) => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+    counter.textContent = fmt(0);
+    let t0;
+    const step = (now) => {
+      t0 ??= now;
+      const k = Math.min(1, (now - t0) / COUNT_MS);
+      const eased = 1 - Math.pow(1 - k, 4);
+      counter.textContent = fmt(Math.round(target * eased / 1000) * 1000);
+      if (k < 1) requestAnimationFrame(step);
+    };
+    setTimeout(() => requestAnimationFrame(step), COUNT_DELAY_MS);
+  }
+
   document.getElementById('year').textContent = new Date().getFullYear();
 })();
