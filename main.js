@@ -115,7 +115,7 @@
 
   // Listas que entran una a una y fotos que se descubren con el corte diagonal de la K
   if (!reduceMotion) {
-    const groups = [...document.querySelectorAll('.trio, .svc-panel, .day-line, .how, .reasons, .quotes, .faq-list, .contact-list, .steps')];
+    const groups = [...document.querySelectorAll('.about-head, .about-stats, .pillars, .svc-tabs, .how, .reasons, .quotes, .faq-list, .contact-list, .steps')];
     groups.forEach((g) => {
       g.classList.add('stg');
       [...g.children].forEach((child, i) => child.style.setProperty('--i', String(Math.min(i, 8))));
@@ -124,6 +124,7 @@
     const photos = [...document.querySelectorAll('.about-photo, .svc-panel .frame')];
     photos.forEach((p) => p.classList.add('wipe'));
     once(photos, 'in', { threshold: 0.3 });
+    document.querySelectorAll('.values').forEach((v) => [...v.children].forEach((li, k) => li.style.setProperty('--j', k)));
   }
 
   // Menú: marca la sección visible y una píldora se desliza hasta ella
@@ -168,16 +169,80 @@
     sections.forEach((s) => no.observe(s));
   }
 
-  // Servicios: el índice marca el servicio visible
-  const svcLinks = [...document.querySelectorAll('.svc-index a')];
-  if (svcLinks.length && hasIO) {
-    const so = new IntersectionObserver((entries) => {
-      entries.forEach((en) => {
-        if (!en.isIntersecting) return;
-        svcLinks.forEach((a) => a.classList.toggle('active', a.getAttribute('href') === '#' + en.target.id));
+  // Servicios: pestañas que cambian el panel en el sitio; avanzan solas hasta que el usuario elige una
+  const services = document.querySelector('.services');
+  if (services) {
+    const tabs = [...services.querySelectorAll('.svc-tab')];
+    const panels = tabs.map((t) => document.getElementById(t.getAttribute('aria-controls')));
+    let current = 0;
+    const select = (i, focus) => {
+      current = (i + tabs.length) % tabs.length;
+      tabs.forEach((t, k) => {
+        const on = k === current;
+        t.classList.toggle('active', on);
+        t.setAttribute('aria-selected', String(on));
+        t.tabIndex = on ? 0 : -1;
+        panels[k].classList.toggle('active', on);
+        panels[k].inert = !on;
       });
-    }, { rootMargin: '-35% 0px -55% 0px' });
-    document.querySelectorAll('.svc-panel').forEach((p) => so.observe(p));
+      // En móvil las pestañas son una fila desplazable: trae la activa a la vista sin mover la página
+      const row = tabs[current].parentElement;
+      if (row.scrollWidth > row.clientWidth) row.scrollTo({ left: tabs[current].offsetLeft - row.offsetLeft, behavior: reduceMotion ? 'auto' : 'smooth' });
+      if (focus) tabs[current].focus();
+    };
+    const stopAuto = () => services.classList.remove('auto');
+    tabs.forEach((t, k) => {
+      t.addEventListener('click', () => { stopAuto(); select(k); });
+      t.addEventListener('keydown', (e) => {
+        const step = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key];
+        if (!step) return;
+        e.preventDefault();
+        stopAuto();
+        select(current + step, true);
+      });
+      t.querySelector('.svc-bar i').addEventListener('animationend', () => {
+        if (services.classList.contains('auto')) select(current + 1);
+      });
+    });
+    // Enlaces a un servicio concreto (hero, footer): abren su pestaña
+    document.querySelectorAll('a[href^="#svc-"]').forEach((a) => {
+      a.addEventListener('click', () => {
+        const k = panels.findIndex((p) => '#' + p.id === a.getAttribute('href'));
+        if (k >= 0) { stopAuto(); select(k); }
+      });
+    });
+    const fromHash = panels.findIndex((p) => '#' + p.id === location.hash);
+    if (fromHash >= 0) select(fromHash);
+    if (!reduceMotion && hasIO && fromHash < 0) {
+      services.classList.add('auto');
+      new IntersectionObserver(([e]) => services.classList.toggle('playing', e.isIntersecting), { threshold: 0.4 }).observe(services);
+    }
+  }
+
+  // Un día con Kapital: el vehículo recorre la jornada y enciende la parada en la que está
+  const day = document.querySelector('.day');
+  if (day && !reduceMotion && hasIO) {
+    const bar = day.querySelector('.day-bar');
+    const stopsEls = [...day.querySelectorAll('.day-line li')];
+    const DAY_LOOP_MS = 12000;
+    let dayVisible = false;
+    let dayStart = null;
+    let lastIdx = -1;
+    new IntersectionObserver(([e]) => { dayVisible = e.isIntersecting; }, { threshold: 0.3 }).observe(day);
+    const dayTick = (now) => {
+      requestAnimationFrame(dayTick);
+      if (!dayVisible) { dayStart = null; return; }
+      dayStart ??= now - (lastIdx >= 0 ? (lastIdx / stopsEls.length) * DAY_LOOP_MS : 0);
+      const p = ((now - dayStart) % DAY_LOOP_MS) / DAY_LOOP_MS;
+      const idx = Math.min(stopsEls.length - 1, Math.floor(p * stopsEls.length));
+      bar.style.setProperty('--p', p.toFixed(4));
+      day.classList.add('running');
+      if (idx !== lastIdx) {
+        stopsEls.forEach((li, k) => li.classList.toggle('on', k === idx));
+        lastIdx = idx;
+      }
+    };
+    requestAnimationFrame(dayTick);
   }
 
   // Frase principal: cada palabra se enciende al cruzar la mitad de la pantalla
@@ -269,23 +334,33 @@
     requestAnimationFrame(tick);
   }
 
-  // Hero: el número de usuarios cuenta desde 0 al cargar
-  const counter = document.querySelector('.hero-proof .count');
-  if (counter && !reduceMotion) {
-    const target = Number(counter.dataset.to);
-    const COUNT_DELAY_MS = 700;
-    const COUNT_MS = 1800;
-    const fmt = (n) => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
-    counter.textContent = fmt(0);
+  // Cifras: cuentan desde 0 la primera vez que aparecen en pantalla
+  const COUNT_MS = 1800;
+  const fmtCount = (n) => (n >= 10000 ? String(n).replace(/\B(?=(\d{3})+(?!\d))/g, '\u00a0') : String(n));
+  const runCount = (el) => {
+    const target = Number(el.dataset.to);
+    const unit = target >= 10000 ? 1000 : 1;
     let t0;
     const step = (now) => {
       t0 ??= now;
       const k = Math.min(1, (now - t0) / COUNT_MS);
       const eased = 1 - Math.pow(1 - k, 4);
-      counter.textContent = fmt(Math.round(target * eased / 1000) * 1000);
+      el.textContent = fmtCount(Math.round((target * eased) / unit) * unit);
       if (k < 1) requestAnimationFrame(step);
     };
-    setTimeout(() => requestAnimationFrame(step), COUNT_DELAY_MS);
+    requestAnimationFrame(step);
+  };
+  const counters = [...document.querySelectorAll('.count')];
+  if (!reduceMotion && counters.length) {
+    counters.forEach((el) => { el.textContent = fmtCount(0); });
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach((e) => {
+        if (!e.isIntersecting) return;
+        io.unobserve(e.target);
+        runCount(e.target);
+      });
+    }, { threshold: 0.6 });
+    counters.forEach((el) => io.observe(el));
   }
 
   document.getElementById('year').textContent = new Date().getFullYear();
