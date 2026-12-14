@@ -25,12 +25,10 @@
     if (e.key === 'Escape' && header.classList.contains('open')) { setMenu(false); menuBtn.focus(); }
   });
 
-  // Cabecera: se esconde al bajar y vuelve al subir; la foto del hero se mueve más lento que la página
+  // Cabecera: se esconde al bajar y vuelve al subir
   const HIDE_AFTER = 480;
   const CLICK_LOCK_MS = 1200;
   let lockUntil = 0; // tras un clic en el menú: la cabecera no se esconde y la píldora no salta entre secciones
-  const heroImg = document.querySelector('.hero-photo img');
-  const heroText = document.querySelector('.hero-text');
   let lastY = window.scrollY;
   let scrollTicking = false;
   const onScroll = () => {
@@ -43,10 +41,6 @@
     if (goingDown && y > HIDE_AFTER && !busy) header.classList.add('away');
     else if (goingUp || y <= HIDE_AFTER) header.classList.remove('away');
     if (goingDown || goingUp) lastY = y;
-    if (!reduceMotion && heroImg && y < window.innerHeight * 1.2) {
-      heroImg.style.translate = `0 ${(y * 0.3).toFixed(1)}px`;
-      heroText.style.opacity = String(Math.max(1 - y / (window.innerHeight * 0.75), 0));
-    }
   };
   onScroll();
   window.addEventListener('scroll', () => {
@@ -75,29 +69,35 @@
   });
 
   // Formulario: arma el mensaje y abre WhatsApp (sitio estático, sin backend)
-  const form = document.getElementById('cotizar');
+  const form = document.getElementById('contacto-form');
   const msg = form.querySelector('.form-msg');
   form.addEventListener('submit', (e) => {
     e.preventDefault();
     const data = new FormData(form);
-    const missing = ['nombre', 'empresa', 'servicio'].filter((k) => !String(data.get(k) || '').trim());
+    const missing = ['nombre', 'servicio'].filter((k) => !String(data.get(k) || '').trim());
     form.querySelectorAll('[aria-invalid]').forEach((el) => el.removeAttribute('aria-invalid'));
     if (missing.length) {
       missing.forEach((k) => form.elements[k].setAttribute('aria-invalid', 'true'));
-      msg.textContent = 'Completa nombre, empresa y servicio de interés para continuar.';
+      msg.textContent = 'Completa tu nombre y el servicio de interés para continuar.';
       form.elements[missing[0]].focus();
       return;
     }
     msg.textContent = '';
     const lines = [
-      'Hola Kapital, quisiera una cotización.',
+      'Hola Kapital, quisiera comunicarme con ustedes.',
       `Nombre: ${data.get('nombre').trim()}`,
-      `Empresa: ${data.get('empresa').trim()}`,
       `Servicio: ${data.get('servicio')}`,
     ];
+    const empresa = String(data.get('empresa') || '').trim();
+    if (empresa) lines.splice(2, 0, `Empresa: ${empresa}`);
     const extra = String(data.get('mensaje') || '').trim();
     if (extra) lines.push(`Mensaje: ${extra}`);
     window.open(waUrl(lines.join('\n')), '_blank', 'noopener');
+  });
+
+  // Tarjetas de servicio de la primera vista: llevan al formulario con el servicio ya elegido
+  document.querySelectorAll('[data-pick]').forEach((a) => {
+    a.addEventListener('click', () => { form.elements.servicio.value = a.dataset.pick; });
   });
 
   // Aparición de secciones: una sola vez, al entrar en pantalla
