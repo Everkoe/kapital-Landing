@@ -115,7 +115,7 @@
 
   // Listas que entran una a una y fotos que se descubren con el corte diagonal de la K
   if (!reduceMotion) {
-    const groups = [...document.querySelectorAll('.about-head, .about-stats, .pillars, .svc-tabs, .how, .reasons, .quotes, .faq-list, .contact-list, .steps')];
+    const groups = [...document.querySelectorAll('.about-head, .about-stats, .pillars, .svc-tabs, .how, .reasons, .quotes, .faq-list, .contact-list, .steps, .biz-grid, .biz-flow')];
     groups.forEach((g) => {
       g.classList.add('stg');
       [...g.children].forEach((child, i) => child.style.setProperty('--i', String(Math.min(i, 8))));
@@ -246,8 +246,7 @@
   }
 
   // Frase principal: cada palabra se enciende al cruzar la mitad de la pantalla
-  const tagline = document.querySelector('[data-words]');
-  if (tagline && !reduceMotion) {
+  if (!reduceMotion) document.querySelectorAll('[data-words]').forEach((tagline) => {
     const words = tagline.textContent.trim().split(/\s+/);
     const full = tagline.textContent.trim();
     tagline.innerHTML = `<span class="sr-only">${full}</span>` + words.map((w) => `<span class="w" aria-hidden="true">${w}</span>`).join(' ');
@@ -265,7 +264,7 @@
       if (!ticking) { ticking = true; requestAnimationFrame(update); }
     }, { passive: true });
     update();
-  }
+  });
 
   // Flota: pestañas con teclado
   const tabs = [...document.querySelectorAll('.fleet-tabs [role="tab"]')];
@@ -301,26 +300,31 @@
     if (reduceMotion) setPaused(true);
   }
 
-  // Datos del hero: un cuadro recorre la línea y enciende cada parada justo cuando pasa por ella.
-  // Un solo reloj mueve el cuadro y las paradas, así nunca se desfasan.
-  const facts = document.querySelector('.facts');
-  if (facts && !reduceMotion) {
+  // Cifras con línea: un cuadro recorre la línea y enciende cada parada justo cuando pasa por ella.
+  // Un solo reloj mueve el cuadro y las paradas, así nunca se desfasan. Arranca al entrar en pantalla.
+  const runTrack = (facts, firstDelay) => {
     const stops = [...facts.querySelectorAll('li')];
-    const START_MS = 2200;
     const TRAVEL_MS = 5600;
     const LOOP_MS = 7000;
     const HIT_MS = 300;
-    let visible = true;
+    let visible = false;
+    let t0 = null;
+    let delay = firstDelay;
     let lastP = -1;
-    new IntersectionObserver(([e]) => { visible = e.isIntersecting; }).observe(facts);
+    new IntersectionObserver(([e]) => {
+      visible = e.isIntersecting;
+      if (!visible) { t0 = null; facts.classList.remove('running'); }
+    }).observe(facts);
     const hit = (li) => {
       li.classList.add('hit');
       setTimeout(() => li.classList.remove('hit'), HIT_MS);
     };
     const tick = (now) => {
       requestAnimationFrame(tick);
-      if (!visible || now < START_MS) return;
-      const t = (now - START_MS) % LOOP_MS;
+      if (!visible) return;
+      if (t0 === null) { t0 = now + delay; delay = 600; lastP = -1; }
+      if (now < t0) return;
+      const t = (now - t0) % LOOP_MS;
       const p = t < TRAVEL_MS ? t / TRAVEL_MS : 1;
       if (p < lastP) lastP = -1;
       stops.forEach((li, k) => {
@@ -332,11 +336,14 @@
       facts.classList.toggle('running', t < TRAVEL_MS);
     };
     requestAnimationFrame(tick);
+  };
+  if (!reduceMotion && hasIO) {
+    document.querySelectorAll('.facts').forEach((f) => runTrack(f, f.classList.contains('biz-facts') ? 1900 : 2200));
   }
 
   // Cifras: cuentan desde 0 la primera vez que aparecen en pantalla
   const COUNT_MS = 1800;
-  const fmtCount = (n) => (n >= 10000 ? String(n).replace(/\B(?=(\d{3})+(?!\d))/g, '\u00a0') : String(n));
+  const fmtCount = (n) => (n >= 1000 ? String(n).replace(/\B(?=(\d{3})+(?!\d))/g, '\u00a0') : String(n));
   const runCount = (el) => {
     const target = Number(el.dataset.to);
     const unit = target >= 10000 ? 1000 : 1;
@@ -361,6 +368,292 @@
       });
     }, { threshold: 0.6 });
     counters.forEach((el) => io.observe(el));
+  }
+
+  // Vista «Para empresas»: misma página. Con #empresas (o #empresas-…) se oculta la portada
+  // y se muestra la vista; cualquier otro enlace interno vuelve a la portada.
+  const landing = document.getElementById('contenido');
+  const bizView = document.getElementById('empresas');
+  if (landing && bizView) {
+    const baseTitle = document.title;
+    const bizTitle = bizView.querySelector('h1');
+    bizTitle.tabIndex = -1;
+    const isBiz = (h) => h === '#empresas' || h.startsWith('#empresas-');
+    const jump = (el) => {
+      if (el) el.scrollIntoView({ behavior: 'instant', block: 'start' });
+      else window.scrollTo({ top: 0, behavior: 'instant' });
+    };
+    const showView = () => {
+      const h = location.hash;
+      const toBiz = isBiz(h);
+      const switched = toBiz !== landing.hidden;
+      landing.hidden = toBiz;
+      bizView.hidden = !toBiz;
+      document.title = toBiz ? 'Kapital para empresas | Transporte de personal en Lima' : baseTitle;
+      if (!switched) return;
+      setMenu(false);
+      header.classList.remove('away');
+      let target = null;
+      try { target = h && h !== '#top' && h !== '#empresas' ? document.querySelector(h) : null; } catch (e) { /* hash no válido */ }
+      jump(target);
+      if (toBiz && !target) bizTitle.focus({ preventScroll: true });
+    };
+    window.addEventListener('hashchange', showView);
+    showView();
+    // Toda la puerta de empresas lleva a la vista, no solo su botón
+    const bizDoor = document.querySelector('.door-biz');
+    bizDoor.addEventListener('click', (e) => { if (!e.target.closest('a,button')) location.hash = '#empresas'; });
+
+    // Alta de empresa: valida aquí y crea la cuenta de cliente en la app web.
+    // EMPRESA_API vacía = el alta automática aún no está activa en la app; no se envía nada.
+    const APP_URL = 'https://kapital-routing-app.vercel.app/';
+    const EMPRESA_API = '';
+    const bf = document.getElementById('empresa-form');
+    const bmsg = bf.querySelector('.form-msg');
+    const bbtn = bf.querySelector('button[type="submit"]');
+    bf.elements.ver.addEventListener('change', (e) => {
+      const type = e.target.checked ? 'text' : 'password';
+      bf.elements.password.type = type;
+      bf.elements.password2.type = type;
+    });
+    bf.elements.ruc.addEventListener('input', (e) => { e.target.value = e.target.value.replace(/\D/g, '').slice(0, 11); });
+    const say = (text, ok) => { bmsg.textContent = text; bmsg.classList.toggle('ok', Boolean(ok)); };
+    const checks = [
+      ['razon_social', (v) => v.length >= 2, 'Escribe la razón social de tu empresa.'],
+      ['ruc', (v) => /^(10|15|16|17|20)\d{9}$/.test(v), 'El RUC debe tener 11 dígitos y empezar con 10, 15, 16, 17 o 20.'],
+      ['contacto', (v) => v.length >= 3, 'Escribe tu nombre y apellido.'],
+      ['correo', (v) => /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v), 'Escribe un correo válido.'],
+      ['telefono', (v) => v.replace(/\D/g, '').length >= 9, 'Escribe un celular de al menos 9 dígitos.'],
+      ['servicio', (v) => v !== '', 'Elige el servicio de interés.'],
+      ['colaboradores', (v) => v !== '', 'Elige cuántos colaboradores necesitas movilizar.'],
+      ['usuario', (v) => /^[a-z0-9._@-]{4,40}$/i.test(v), 'El usuario debe tener de 4 a 40 caracteres, sin espacios.'],
+      ['password', (v) => v.length >= 8, 'La contraseña debe tener al menos 8 caracteres.'],
+      ['password2', (v) => v === bf.elements.password.value, 'Las contraseñas no coinciden.'],
+    ];
+    bf.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      bf.querySelectorAll('[aria-invalid]').forEach((el) => el.removeAttribute('aria-invalid'));
+      const val = (k) => String(bf.elements[k].value || '').trim();
+      const bad = checks.find(([k, ok]) => !ok(k.startsWith('password') ? bf.elements[k].value : val(k)));
+      if (bad) {
+        bf.elements[bad[0]].setAttribute('aria-invalid', 'true');
+        say(bad[2]);
+        bf.elements[bad[0]].focus();
+        return;
+      }
+      if (!bf.elements.acepto.checked) {
+        bf.elements.acepto.setAttribute('aria-invalid', 'true');
+        say('Acepta la política de privacidad para continuar.');
+        bf.elements.acepto.focus();
+        return;
+      }
+      if (!EMPRESA_API) {
+        say('El alta en línea se activará muy pronto. Mientras tanto, escríbenos por WhatsApp y un asesor crea tu cuenta.');
+        return;
+      }
+      const payload = {};
+      ['razon_social', 'ruc', 'contacto', 'cargo', 'correo', 'telefono', 'servicio', 'colaboradores', 'turnos', 'sede', 'usuario'].forEach((k) => { payload[k] = val(k); });
+      payload.password = bf.elements.password.value;
+      bbtn.disabled = true;
+      say('Creando tu cuenta…', true);
+      try {
+        const res = await fetch(EMPRESA_API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(data.detail || 'No pudimos crear la cuenta. Inténtalo de nuevo.');
+        say('¡Listo! Tu cuenta está creada. Te llevamos a la plataforma…', true);
+        setTimeout(() => { location.href = APP_URL; }, 1400);
+      } catch (err) {
+        say(err instanceof TypeError ? 'No hay conexión con la plataforma. Inténtalo de nuevo en un momento.' : err.message);
+        bbtn.disabled = false;
+      }
+    });
+
+    // Avance del formulario: cada bloque se marca cuando sus datos obligatorios están bien
+    const parts = [...bf.querySelectorAll('fieldset')];
+    const marks = [...bf.querySelectorAll('.biz-progress li')];
+    const okField = (k) => {
+      const c = checks.find(([name]) => name === k);
+      const v = k.startsWith('password') ? bf.elements[k].value : String(bf.elements[k].value || '').trim();
+      return c ? c[1](v) : v !== '';
+    };
+    const syncProgress = () => parts.forEach((fs, i) => {
+      const names = [...fs.querySelectorAll('[required]')].map((el) => el.name);
+      marks[i]?.classList.toggle('done', names.length > 0 && names.every(okField));
+    });
+    bf.addEventListener('input', syncProgress);
+    bf.addEventListener('change', syncProgress);
+
+    // Título del hero: las palabras suben una a una
+    if (!reduceMotion) {
+      const words = bizTitle.textContent.trim().split(/\s+/);
+      bizTitle.setAttribute('aria-label', bizTitle.textContent.trim());
+      bizTitle.innerHTML = words.map((w, i) => `<span class="w" aria-hidden="true" style="--i:${i}">${w}</span>`).join(' ');
+    }
+    document.querySelectorAll('.biz-logos li').forEach((li, i) => li.style.setProperty('--i', i));
+
+    // Beneficios: los íconos se dibujan (pathLength común) y una luz sigue al puntero
+    const grid = bizView.querySelector('.biz-grid');
+    grid.querySelectorAll('svg path, svg circle').forEach((el) => el.setAttribute('pathLength', '100'));
+    grid.addEventListener('pointermove', (e) => {
+      const li = e.target.closest('li');
+      if (!li) return;
+      const r = li.getBoundingClientRect();
+      li.style.setProperty('--mx', `${e.clientX - r.left}px`);
+      li.style.setProperty('--my', `${e.clientY - r.top}px`);
+    });
+
+    // Monitoreo en vivo: un solo reloj mueve unidades, paradas, lista, indicadores y avisos
+    const live = bizView.querySelector('.live');
+    if (live) {
+      const NS = 'http://www.w3.org/2000/svg';
+      const svg = live.querySelector('.live-map');
+      const gRoutes = svg.querySelector('.live-routes');
+      const gVehs = svg.querySelector('.live-vehs');
+      const list = live.querySelector('.live-list');
+      const toast = live.querySelector('.live-toast');
+      const pauseBtn2 = live.querySelector('.live-pause');
+      const kpiRuta = live.querySelector('[data-kpi="ruta"]');
+      const kpiBordo = live.querySelector('[data-kpi="bordo"]');
+      const TRAVEL = 0.84; // el resto del ciclo la unidad espera en la sede
+      const ROUTES = [
+        { u: 'K-027', name: 'Ruta 1 · San Juan de Miraflores', c: '#28b6a3', d: 'M90 440V370H230V270H510', dur: 17000, off: 0.18, min: 42, stops: [[0, 3], [0.3, 4], [0.55, 3], [0.8, 2]] },
+        { u: 'K-118', name: 'Ruta 2 · San Juan de Lurigancho', c: '#38bdf8', d: 'M700 70H370V170H510V270', dur: 21000, off: 0.56, min: 48, stops: [[0, 5], [0.33, 6], [0.62, 4]] },
+        { u: 'K-204', name: 'Ruta 3 · Los Olivos', c: '#f472b6', d: 'M30 170H230V70H370V170H510V270', dur: 19000, off: 0.36, min: 51, stops: [[0, 2], [0.24, 3], [0.48, 4], [0.7, 2]] },
+        { u: 'K-311', name: 'Ruta 4 · Chorrillos', c: '#818cf8', d: 'M650 440V370H510V270', dur: 13000, off: 0.8, min: 28, stops: [[0, 2], [0.38, 3], [0.7, 2]] },
+      ];
+      const TOASTS = [
+        'Supervisor: K-118 llegará 6 min antes del turno.',
+        'Unidad de respaldo K-402 asignada en 4 min.',
+        'Ruta 3 recalculada por tráfico en la Av. Javier Prado.',
+        'Reporte del turno enviado al centro de costo «Campaña Retail».',
+        'K-027 recogió a todos sus colaboradores.',
+      ];
+      const el = (tag, attrs, parent) => {
+        const n = document.createElementNS(NS, tag);
+        Object.entries(attrs).forEach(([k, v]) => n.setAttribute(k, v));
+        if (parent) parent.appendChild(n);
+        return n;
+      };
+      ROUTES.forEach((r) => {
+        r.cap = r.stops.reduce((a, [, n]) => a + n, 0);
+        el('path', { d: r.d, class: 'trail', stroke: r.c }, gRoutes);
+        r.line = el('path', { d: r.d, class: 'route', stroke: r.c }, gRoutes);
+        r.stopEls = r.stops.map(() => el('rect', { width: 10, height: 10, class: 'stop', stroke: r.c, style: `color:${r.c}` }, gRoutes));
+        r.veh = el('g', { class: 'veh', style: `color:${r.c}` }, gVehs);
+        el('circle', { r: 13, class: 'halo' }, r.veh);
+        el('rect', { x: -7, y: -7, width: 14, height: 14 }, r.veh);
+        el('rect', { x: -24, y: -34, width: 48, height: 18, rx: 5, class: 'tag', stroke: r.c }, r.veh);
+        el('text', { y: -21 }, r.veh).textContent = r.u;
+        const li = document.createElement('li');
+        li.style.setProperty('--c', r.c);
+        li.innerHTML = `<b class="live-u">${r.u}</b><span class="live-r">${r.name}</span><span class="live-st" data-s="ruta">En ruta</span><span class="live-bar-p"><i></i></span><span class="live-pax"></span><span class="live-eta"></span>`;
+        list.appendChild(li);
+        r.row = li;
+        r.st = li.querySelector('.live-st');
+        r.bar = li.querySelector('.live-bar-p i');
+        r.pax = li.querySelector('.live-pax');
+        r.eta = li.querySelector('.live-eta');
+        r.last = { pax: -1, s: '', eta: '' };
+      });
+      let measured = false;
+      const measure = () => {
+        ROUTES.forEach((r) => {
+          r.len = r.line.getTotalLength();
+          r.line.style.strokeDasharray = r.len;
+          r.stopEls.forEach((s, i) => {
+            const pt = r.line.getPointAtLength(r.stops[i][0] * r.len);
+            s.setAttribute('x', pt.x - 5);
+            s.setAttribute('y', pt.y - 5);
+          });
+        });
+        measured = true;
+      };
+      const bump = (node, text) => {
+        if (node.textContent === text) return;
+        node.textContent = text;
+        node.classList.add('bump');
+        setTimeout(() => node.classList.remove('bump'), 500);
+      };
+      const render = (clock) => {
+        if (!measured) measure();
+        let enRuta = 0;
+        let aBordo = 0;
+        ROUTES.forEach((r) => {
+          const u = (clock / r.dur + r.off) % 1;
+          const arrived = u >= TRAVEL;
+          const p = arrived ? 1 : u / TRAVEL;
+          const pt = r.line.getPointAtLength(p * r.len);
+          r.veh.setAttribute('transform', `translate(${pt.x.toFixed(1)} ${pt.y.toFixed(1)})`);
+          r.veh.style.opacity = arrived ? '0.35' : '1';
+          r.line.style.strokeDashoffset = (r.len * (1 - p)).toFixed(1);
+          let pax = 0;
+          let picking = false;
+          r.stops.forEach(([f, n], i) => {
+            const got = p >= f;
+            r.stopEls[i].classList.toggle('got', got);
+            if (got) pax += n;
+            if (got && p - f < 0.04 && !arrived) picking = true;
+          });
+          const s = arrived ? 'sede' : picking ? 'recojo' : 'ruta';
+          if (!arrived) { enRuta += 1; aBordo += pax; }
+          if (s !== r.last.s) {
+            r.st.dataset.s = s;
+            r.st.textContent = { sede: 'En sede', recojo: 'Recogiendo', ruta: 'En ruta' }[s];
+            r.last.s = s;
+          }
+          if (pax !== r.last.pax) {
+            if (pax > r.last.pax && r.last.pax >= 0) {
+              r.row.classList.add('flash');
+              setTimeout(() => r.row.classList.remove('flash'), 700);
+            }
+            r.pax.textContent = `${pax}/${r.cap} a bordo`;
+            r.last.pax = pax;
+          }
+          const eta = arrived ? 'Llegó a tiempo' : `Llega en ${Math.max(1, Math.ceil((1 - p) * r.min))} min`;
+          if (eta !== r.last.eta) { r.eta.textContent = eta; r.last.eta = eta; }
+          r.bar.style.setProperty('--p', p.toFixed(3));
+        });
+        bump(kpiRuta, String(enRuta));
+        bump(kpiBordo, String(aBordo));
+      };
+      let toastIdx = 0;
+      const showToast = () => {
+        toast.querySelector('span').textContent = TOASTS[toastIdx % TOASTS.length];
+        toastIdx += 1;
+        toast.classList.add('on');
+      };
+      if (reduceMotion || !hasIO) {
+        const draw = () => { if (!bizView.hidden) { render(7400); showToast(); } };
+        window.addEventListener('hashchange', draw);
+        draw();
+      } else {
+        let liveVisible = false;
+        let paused = false;
+        let clock = 0;
+        let prev = null;
+        let nextToast = 2500;
+        new IntersectionObserver(([e]) => { liveVisible = e.isIntersecting; }, { threshold: 0.15 }).observe(live);
+        const loop = (now) => {
+          requestAnimationFrame(loop);
+          if (!liveVisible || paused) { prev = null; return; }
+          const dt = prev === null ? 0 : Math.min(now - prev, 100);
+          prev = now;
+          clock += dt;
+          render(clock);
+          if (clock >= nextToast) {
+            if (toast.classList.contains('on')) { toast.classList.remove('on'); nextToast = clock + 1400; }
+            else { showToast(); nextToast = clock + 4200; }
+          }
+        };
+        requestAnimationFrame(loop);
+        pauseBtn2.addEventListener('click', () => {
+          paused = !paused;
+          pauseBtn2.setAttribute('aria-pressed', String(paused));
+          pauseBtn2.textContent = paused ? 'Reanudar' : 'Pausar';
+          live.classList.toggle('paused', paused);
+        });
+      }
+    }
   }
 
   document.getElementById('year').textContent = new Date().getFullYear();
