@@ -507,15 +507,17 @@
       const pauseBtn2 = live.querySelector('.live-pause');
       const kpiRuta = live.querySelector('[data-kpi="ruta"]');
       const kpiBordo = live.querySelector('[data-kpi="bordo"]');
+      const kpiLlegadas = live.querySelector('[data-kpi="llegadas"]');
       const TRAVEL = 0.84; // el resto del ciclo la unidad espera en la sede
+      // Rutas calculadas sobre las vías reales de Lima (OpenStreetMap) hasta la sede en San Isidro
       const ROUTES = [
-        { u: 'K-027', name: 'Ruta 1 · San Juan de Miraflores', c: '#28b6a3', d: 'M90 440V370H230V270H510', dur: 17000, off: 0.18, min: 42, stops: [[0, 3], [0.3, 4], [0.55, 3], [0.8, 2]] },
-        { u: 'K-118', name: 'Ruta 2 · San Juan de Lurigancho', c: '#38bdf8', d: 'M700 70H370V170H510V270', dur: 21000, off: 0.56, min: 48, stops: [[0, 5], [0.33, 6], [0.62, 4]] },
-        { u: 'K-204', name: 'Ruta 3 · Los Olivos', c: '#f472b6', d: 'M30 170H230V70H370V170H510V270', dur: 19000, off: 0.36, min: 51, stops: [[0, 2], [0.24, 3], [0.48, 4], [0.7, 2]] },
-        { u: 'K-311', name: 'Ruta 4 · Chorrillos', c: '#818cf8', d: 'M650 440V370H510V270', dur: 13000, off: 0.8, min: 28, stops: [[0, 2], [0.38, 3], [0.7, 2]] },
+        { u: 'K-027', name: 'Ruta 1 · Callao', km: 11.2, c: '#28b6a3', d: 'M42.2 181.1L42.1 184.1L43.4 191.9L42.8 201L41 209.8L39.4 214L62.1 223.1L102.3 242.7L110.3 244.4L144.6 245.2L149.1 245.8L159 248.9L205.4 266.1L208.9 268.2L211 273.4L216.2 277.8L262.4 309.2L353 296.2', dur: 16800, off: 0.18, min: 40, stops: [[0,3],[0.3,4],[0.55,3],[0.8,2]] },
+        { u: 'K-118', name: 'Ruta 2 · San Juan de Lurigancho', km: 10.7, c: '#38bdf8', d: 'M438.6 17.8L431.2 25.3L414.1 44.2L410.8 51.8L408.4 60.3L408.2 65.5L407.1 70L406.4 77.2L404.1 86L400.3 88L387.7 97.7L381.1 99.9L372.1 104L368.1 106.6L363.9 106.9L339.6 153.8L340.1 161.1L343.4 186.5L337.4 187.3L342.7 227.2L342.5 229L340.9 232.5L345.1 243.6L348 266.7L345.2 278.8L339.8 298.1L353 296.2', dur: 16050, off: 0.56, min: 39, stops: [[0,5],[0.33,6],[0.62,4]] },
+        { u: 'K-204', name: 'Ruta 3 · Ate', km: 13.5, c: '#f472b6', d: 'M648.7 128.3L620.9 139.6L571.8 161.1L572 161.5L574.1 160.6L575.3 160.9L583.1 180.5L585.5 184.3L588.7 199.9L588.7 224.2L590 229.6L592.2 234.5L585.5 246.7L579.6 255.9L576.9 258.5L570.7 262.7L567.8 263.1L565.2 265.1L528.3 270.3L511.2 271.3L502.1 274.1L474.7 278.2L469.8 277.4L465.9 277.8L459.5 280.6L347.9 296.3L340 297.5L339.8 298.1L353 296.2', dur: 20250, off: 0.36, min: 49, stops: [[0,2],[0.24,3],[0.48,4],[0.7,2]] },
+        { u: 'K-311', name: 'Ruta 4 · Chorrillos', km: 8.6, c: '#818cf8', d: 'M387.1 463.9L386.2 431L364 427.3L359.9 409.9L357.5 403.1L356.5 398.2L357.1 386.8L358.1 381.3L355.7 362.4L352.1 350.7L352.3 340L339.2 342.1L332.6 299.1L353 296.2', dur: 12900, off: 0.8, min: 31, stops: [[0,2],[0.38,3],[0.7,2]] },
       ];
       const TOASTS = [
-        'Supervisor: K-118 llegará 6 min antes del turno.',
+        'Supervisor: K-118 llegará 6 min antes del turno por la Vía Expresa.',
         'Unidad de respaldo K-402 asignada en 4 min.',
         'Ruta 3 recalculada por tráfico en la Av. Javier Prado.',
         'Reporte del turno enviado al centro de costo «Campaña Retail».',
@@ -570,14 +572,16 @@
       const render = (clock) => {
         if (!measured) measure();
         let enRuta = 0;
-        let aBordo = 0;
+        let recogidos = 0;
+        let llegadas = 0;
+        const total = ROUTES.reduce((a, r) => a + r.cap, 0);
         ROUTES.forEach((r) => {
           const u = (clock / r.dur + r.off) % 1;
           const arrived = u >= TRAVEL;
           const p = arrived ? 1 : u / TRAVEL;
           const pt = r.line.getPointAtLength(p * r.len);
           r.veh.setAttribute('transform', `translate(${pt.x.toFixed(1)} ${pt.y.toFixed(1)})`);
-          r.veh.style.opacity = arrived ? '0.35' : '1';
+          r.veh.style.opacity = arrived ? '0' : '1';
           r.line.style.strokeDashoffset = (r.len * (1 - p)).toFixed(1);
           let pax = 0;
           let picking = false;
@@ -588,7 +592,8 @@
             if (got && p - f < 0.04 && !arrived) picking = true;
           });
           const s = arrived ? 'sede' : picking ? 'recojo' : 'ruta';
-          if (!arrived) { enRuta += 1; aBordo += pax; }
+          recogidos += pax;
+          if (arrived) llegadas += 1; else enRuta += 1;
           if (s !== r.last.s) {
             r.st.dataset.s = s;
             r.st.textContent = { sede: 'En sede', recojo: 'Recogiendo', ruta: 'En ruta' }[s];
@@ -607,7 +612,8 @@
           r.bar.style.setProperty('--p', p.toFixed(3));
         });
         bump(kpiRuta, String(enRuta));
-        bump(kpiBordo, String(aBordo));
+        bump(kpiBordo, `${recogidos} de ${total}`);
+        bump(kpiLlegadas, `${llegadas} de ${ROUTES.length}`);
       };
       let toastIdx = 0;
       const showToast = () => {

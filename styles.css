@@ -680,19 +680,16 @@ h2,h3{color:var(--text)}
 .live-sup i{width:10px;height:10px;border-radius:50%;background:#10b981;box-shadow:0 0 0 4px rgb(16 185 129 / .2)}
 .live-body{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(280px,1fr)}
 .live-map{display:block;width:100%;height:auto;border-right:1px solid #1e293b}
-.live-sea{fill:#0a1a33}
-.live-streets path{fill:none;stroke:#16223d;stroke-width:12;stroke-linecap:round}
-.live-streets .live-av{stroke-width:8;stroke:#131d36}
-.live-names text{fill:#334155;font:600 11px Manrope,system-ui,sans-serif;letter-spacing:.04em}
 .live-routes .route{fill:none;stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
 .live-routes .trail{fill:none;stroke-width:4;stroke-linecap:round;stroke-linejoin:round;opacity:.22}
 .live-routes .stop{fill:#0b1224;stroke-width:3;transition:fill .4s var(--ease)}
 .live-routes .stop.got{fill:currentColor}
 .live-sede rect{fill:#f8fafc}
-.live-sede text{fill:#f8fafc;font:700 13px Manrope,system-ui,sans-serif}
+.live-sede text{fill:#f8fafc;font:700 12px Manrope,system-ui,sans-serif;paint-order:stroke;stroke:#0b1224;stroke-width:4px;stroke-linejoin:round}
 .live-ring{fill:none;stroke:#28b6a3;stroke-width:2;opacity:0}
 .live-vehs .veh rect{fill:#f8fafc}
 .live-vehs .veh .tag{fill:#0b1224;stroke-width:1.5}
+.live-vehs .veh{transition:opacity .5s var(--ease)}
 .live-vehs .veh text{fill:#f8fafc;font:700 11px Manrope,system-ui,sans-serif;text-anchor:middle}
 .live-vehs .veh .halo{fill:currentColor;opacity:.25}
 .live-list{display:grid;align-content:start}
