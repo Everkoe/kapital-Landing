@@ -132,15 +132,15 @@ h2,h3{color:var(--text)}
 .door-photo img{width:100%;height:100%;object-fit:cover;object-position:50% 45%}
 .door-photo::after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,rgb(2 6 23 / .25) 0%,rgb(2 6 23 / .55) 45%,rgb(2 6 23 / .92) 100%)}
 /* Conductores: panel de color con la foto del conductor */
-.door-drv{background:linear-gradient(160deg,#0d5c56 0%,#083b3f 100%)}
+.door-drv{background:#0b1224}
 .door-drv .door-body{max-width:min(60%,520px)}
 .door-drv .door-tag{color:#99f6e4}
 /* sin degradado inferior: la foto va un poco más oscura y el texto con sombra para que se lea sobre el terno claro */
 .door-drv .door-body{text-shadow:0 1px 2px rgb(2 6 23 / .55),0 2px 22px rgb(2 6 23 / .6)}
 .door-drv .door-body .btn{text-shadow:none}
-.door-pic{position:absolute;top:0;left:0;bottom:0;width:80%;z-index:0}
+.door-pic{position:absolute;inset:0;z-index:0}
 /* el verde entra desde la derecha */
-.door-pic img{width:100%;height:100%;object-fit:cover;object-position:0% 30%;filter:brightness(.72) saturate(.9);-webkit-mask-image:linear-gradient(270deg,transparent 0%,#000 45%);mask-image:linear-gradient(270deg,transparent 0%,#000 45%)}
+.door-pic img{width:100%;height:100%;object-fit:cover;object-position:20% 30%;filter:brightness(.72) saturate(.9)}
 /* Servicios para personas y empresas */
 .entry-svcs{display:flex;gap:var(--s-200);min-height:0}
 .svc-card{position:relative;isolation:isolate;flex:1 1 0;display:flex;align-items:center;min-width:0;min-height:0;overflow:hidden;padding:var(--s-200) var(--s-400);border-radius:16px;border:1px solid var(--border-soft);background:var(--bg-2);color:var(--text);text-decoration:none;transition:flex-grow .5s var(--ease),border-color .3s var(--ease),box-shadow .5s var(--ease)}
@@ -552,7 +552,6 @@ html.js .reveal.in{opacity:1;transform:none}
   .door-drv{flex-direction:column}
   .door-drv .door-body{max-width:none}
   .door-pic{position:relative;order:-1;width:100%;height:260px}
-  .door-pic img{-webkit-mask-image:linear-gradient(0deg,transparent 0%,#000 50%);mask-image:linear-gradient(0deg,transparent 0%,#000 50%)}
 }
 @media (max-width:640px){
   .entry-svcs{flex-direction:column}
