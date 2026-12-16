@@ -491,16 +491,9 @@
     }
     document.querySelectorAll('.biz-logos li').forEach((li, i) => li.style.setProperty('--i', i));
 
-    // Beneficios: los íconos se dibujan (pathLength común) y una luz sigue al puntero
+    // Beneficios: los íconos se dibujan (pathLength común)
     const grid = bizView.querySelector('.biz-grid');
     grid.querySelectorAll('svg path, svg circle').forEach((el) => el.setAttribute('pathLength', '100'));
-    grid.addEventListener('pointermove', (e) => {
-      const li = e.target.closest('li');
-      if (!li) return;
-      const r = li.getBoundingClientRect();
-      li.style.setProperty('--mx', `${e.clientX - r.left}px`);
-      li.style.setProperty('--my', `${e.clientY - r.top}px`);
-    });
 
     // Monitoreo en vivo: un solo reloj mueve unidades, paradas, lista, indicadores y avisos
     const live = bizView.querySelector('.live');
