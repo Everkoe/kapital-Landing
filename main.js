@@ -406,7 +406,7 @@
 
     // Alta de empresa: valida aquí y crea la cuenta de cliente en la app web.
     // EMPRESA_API vacía = el alta automática aún no está activa en la app; no se envía nada.
-    const APP_URL = 'https://kapital-routing-app.vercel.app/';
+    const APP_URL = 'https://kapital-routing-app-seven.vercel.app/';
     const EMPRESA_API = '';
     const bf = document.getElementById('empresa-form');
     const bmsg = bf.querySelector('.form-msg');
