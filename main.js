@@ -649,5 +649,23 @@
     }
   }
 
+  // Header de vidrio: el reflejo sigue al puntero, como la luz sobre el cristal
+  if (!reduceMotion && window.matchMedia('(hover: hover)').matches) {
+    let glassFrame = 0;
+    header.addEventListener('pointermove', (e) => {
+      if (glassFrame) return;
+      glassFrame = requestAnimationFrame(() => {
+        glassFrame = 0;
+        const r = header.getBoundingClientRect();
+        header.style.setProperty('--mx', `${((e.clientX - r.left) / r.width) * 100}%`);
+      });
+    });
+    header.addEventListener('pointerenter', () => header.style.setProperty('--shine-on', '1'));
+    header.addEventListener('pointerleave', () => {
+      header.style.removeProperty('--shine-on');
+      header.style.removeProperty('--mx');
+    });
+  }
+
   document.getElementById('year').textContent = new Date().getFullYear();
 })();
