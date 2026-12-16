@@ -31,7 +31,7 @@
   <link rel="preload" href="assets/lima-miraflores.jpg" as="image">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Michroma&text=APITL&display=swap">
-  <link rel="stylesheet" href="styles.css?v=20261216i">
+  <link rel="stylesheet" href="styles.css?v=20261218a">
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -531,10 +531,11 @@
         <p class="body-7">La misma plataforma con la que programamos y ruteamos cada servicio te muestra dónde está cada unidad, quién ya subió y a qué hora llega a tu sede.</p>
       </div>
       <figure class="live reveal">
-        <div class="live-app" role="img" aria-label="Simulación del monitoreo sobre un mapa de Lima: cuatro unidades salen del Callao, San Juan de Lurigancho, Ate y Chorrillos, recogen colaboradores por avenidas reales y llegan a la sede en San Isidro, con su avance y hora estimada de llegada">
+        <div class="live-app" role="img" aria-label="Simulación del monitoreo de un turno sobre un mapa de Lima: entre las 05:05 y las 06:00, cuatro unidades salen del Callao, San Juan de Lurigancho, Ate y Chorrillos, recogen colaboradores por avenidas reales y llegan a la sede en San Isidro antes del ingreso, con su hora de llegada y un registro de actividad">
           <div class="live-bar" aria-hidden="true">
             <img class="live-logo" src="assets/logo.png" alt="" width="252" height="256">
-            <span class="live-title">Monitoreo · Turno 06:00</span>
+            <span class="live-title">Monitoreo del turno</span>
+            <span class="live-clock"><b data-clock>05:05</b><span>Ingreso 06:00</span></span>
             <span class="live-on"><i></i>En vivo</span>
           </div>
           <div class="live-kpis" aria-hidden="true">
@@ -544,6 +545,7 @@
             <div><span>Supervisor</span><strong class="live-sup"><i></i>En línea</strong></div>
           </div>
           <div class="live-body" aria-hidden="true">
+            <div class="live-mapwrap">
             <svg class="live-map" viewBox="0 0 720 500">
               <image href="assets/lima-mapa.svg" width="720" height="500"/>
               <g class="live-routes"></g>
@@ -551,13 +553,25 @@
                 <circle class="live-ring" r="16"/>
                 <circle class="live-ring live-ring-2" r="16"/>
                 <rect x="-11" y="-11" width="22" height="22"/>
-                <text x="-18" y="30" text-anchor="end">Tu sede · San Isidro</text>
+                <text x="16" y="30">Tu sede · San Isidro</text>
               </g>
               <g class="live-vehs"></g>
             </svg>
-            <ul class="live-list"></ul>
+            <ul class="live-legend">
+              <li><i class="lg-got"></i>Recogido</li>
+              <li><i class="lg-wait"></i>Por recoger</li>
+              <li><i class="lg-veh"></i>Unidad</li>
+              <li><i class="lg-sede"></i>Tu sede</li>
+            </ul>
+            </div>
+            <div class="live-side">
+              <ul class="live-list"></ul>
+              <div class="live-feed">
+                <p class="live-feed-h">Actividad del turno</p>
+                <ol></ol>
+              </div>
+            </div>
           </div>
-          <p class="live-toast" aria-hidden="true"><i></i><span></span></p>
         </div>
         <figcaption><span>Simulación ilustrativa del monitoreo de un turno, sobre calles reales de Lima. Mapa: © colaboradores de <a href="https://www.openstreetmap.org/copyright" rel="noopener">OpenStreetMap</a></span><button class="live-pause" type="button" aria-pressed="false">Pausar</button></figcaption>
       </figure>
@@ -729,6 +743,6 @@
     </div>
   </footer>
 
-  <script src="main.js?v=20261216i" defer></script>
+  <script src="main.js?v=20261218a" defer></script>
 </body>
 </html>

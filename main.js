@@ -495,7 +495,7 @@
     const grid = bizView.querySelector('.biz-grid');
     grid.querySelectorAll('svg path, svg circle').forEach((el) => el.setAttribute('pathLength', '100'));
 
-    // Monitoreo en vivo: un solo reloj mueve unidades, paradas, lista, indicadores y avisos
+    // Monitoreo en vivo: un reloj de turno (05:05 a 06:00) mueve unidades, paradas, lista, indicadores y actividad
     const live = bizView.querySelector('.live');
     if (live) {
       const NS = 'http://www.w3.org/2000/svg';
@@ -503,37 +503,54 @@
       const gRoutes = svg.querySelector('.live-routes');
       const gVehs = svg.querySelector('.live-vehs');
       const list = live.querySelector('.live-list');
-      const toast = live.querySelector('.live-toast');
+      const feed = live.querySelector('.live-feed ol');
+      const clockEl = live.querySelector('[data-clock]');
       const pauseBtn2 = live.querySelector('.live-pause');
       const kpiRuta = live.querySelector('[data-kpi="ruta"]');
       const kpiBordo = live.querySelector('[data-kpi="bordo"]');
       const kpiLlegadas = live.querySelector('[data-kpi="llegadas"]');
-      const TRAVEL = 0.84; // el resto del ciclo la unidad espera en la sede
-      // Rutas calculadas sobre las vías reales de Lima (OpenStreetMap) hasta la sede en San Isidro
+      const T_START = 305; // 05:05
+      const T_SHIFT = 360; // 06:00, ingreso a la sede
+      const MS_PER_MIN = 420; // un minuto del turno en milisegundos reales
+      const HOLD_MS = 4500; // pausa al cierre del turno antes de reiniciar
+      const PICK_MIN = 1.2; // minutos que dura un recojo
+      const FEED_MAX = 5;
+      // Rutas calculadas sobre las vías reales de Lima (OpenStreetMap) hasta la sede en San Isidro.
+      // stops: [fracción del recorrido, colaboradores, vía donde se recoge]
       const ROUTES = [
-        { u: 'K-027', name: 'Ruta 1 · Callao', km: 11.2, c: '#28b6a3', d: 'M42.2 181.1L42.1 184.1L43.4 191.9L42.8 201L41 209.8L39.4 214L62.1 223.1L102.3 242.7L110.3 244.4L144.6 245.2L149.1 245.8L159 248.9L205.4 266.1L208.9 268.2L211 273.4L216.2 277.8L262.4 309.2L353 296.2', dur: 16800, off: 0.18, min: 40, stops: [[0,3],[0.3,4],[0.55,3],[0.8,2]] },
-        { u: 'K-118', name: 'Ruta 2 · San Juan de Lurigancho', km: 10.7, c: '#38bdf8', d: 'M438.6 17.8L431.2 25.3L414.1 44.2L410.8 51.8L408.4 60.3L408.2 65.5L407.1 70L406.4 77.2L404.1 86L400.3 88L387.7 97.7L381.1 99.9L372.1 104L368.1 106.6L363.9 106.9L339.6 153.8L340.1 161.1L343.4 186.5L337.4 187.3L342.7 227.2L342.5 229L340.9 232.5L345.1 243.6L348 266.7L345.2 278.8L339.8 298.1L353 296.2', dur: 16050, off: 0.56, min: 39, stops: [[0,5],[0.33,6],[0.62,4]] },
-        { u: 'K-204', name: 'Ruta 3 · Ate', km: 13.5, c: '#f472b6', d: 'M648.7 128.3L620.9 139.6L571.8 161.1L572 161.5L574.1 160.6L575.3 160.9L583.1 180.5L585.5 184.3L588.7 199.9L588.7 224.2L590 229.6L592.2 234.5L585.5 246.7L579.6 255.9L576.9 258.5L570.7 262.7L567.8 263.1L565.2 265.1L528.3 270.3L511.2 271.3L502.1 274.1L474.7 278.2L469.8 277.4L465.9 277.8L459.5 280.6L347.9 296.3L340 297.5L339.8 298.1L353 296.2', dur: 20250, off: 0.36, min: 49, stops: [[0,2],[0.24,3],[0.48,4],[0.7,2]] },
-        { u: 'K-311', name: 'Ruta 4 · Chorrillos', km: 8.6, c: '#818cf8', d: 'M387.1 463.9L386.2 431L364 427.3L359.9 409.9L357.5 403.1L356.5 398.2L357.1 386.8L358.1 381.3L355.7 362.4L352.1 350.7L352.3 340L339.2 342.1L332.6 299.1L353 296.2', dur: 12900, off: 0.8, min: 31, stops: [[0,2],[0.38,3],[0.7,2]] },
+        { u: 'K-027', name: 'Ruta 1 · Callao', c: '#28b6a3', d: 'M42.2 181.1L42.1 184.1L43.4 191.9L42.8 201L41 209.8L39.4 214L62.1 223.1L102.3 242.7L110.3 244.4L144.6 245.2L149.1 245.8L159 248.9L205.4 266.1L208.9 268.2L211 273.4L216.2 277.8L262.4 309.2L353 296.2', dep: 310, dur: 40, stops: [[0,3,"Av. del Pescador"],[0.3,4,"Av. de La Marina 2535"],[0.55,3,"Av. de La Marina"],[0.8,2,"Av. Javier Prado"]] },
+        { u: 'K-118', name: 'Ruta 2 · San Juan de Lurigancho', c: '#38bdf8', d: 'M438.6 17.8L431.2 25.3L414.1 44.2L410.8 51.8L408.4 60.3L408.2 65.5L407.1 70L406.4 77.2L404.1 86L400.3 88L387.7 97.7L381.1 99.9L372.1 104L368.1 106.6L363.9 106.9L339.6 153.8L340.1 161.1L343.4 186.5L337.4 187.3L342.7 227.2L342.5 229L340.9 232.5L345.1 243.6L348 266.7L345.2 278.8L339.8 298.1L353 296.2', dep: 318, dur: 39, stops: [[0,5,"Av. Próceres de la Independencia"],[0.33,6,"Av. 9 de Octubre"],[0.62,4,"Av. 28 de Julio"]] },
+        { u: 'K-204', name: 'Ruta 3 · Ate', c: '#f472b6', d: 'M648.7 128.3L620.9 139.6L571.8 161.1L572 161.5L574.1 160.6L575.3 160.9L583.1 180.5L585.5 184.3L588.7 199.9L588.7 224.2L590 229.6L592.2 234.5L585.5 246.7L579.6 255.9L576.9 258.5L570.7 262.7L567.8 263.1L565.2 265.1L528.3 270.3L511.2 271.3L502.1 274.1L474.7 278.2L469.8 277.4L465.9 277.8L459.5 280.6L347.9 296.3L340 297.5L339.8 298.1L353 296.2', dep: 305, dur: 49, stops: [[0,2,"Av. Nicolás de Ayllón"],[0.24,3,"Av. Los Frutales"],[0.48,4,"Av. Javier Prado"],[0.7,2,"Av. Javier Prado"]] },
+        { u: 'K-311', name: 'Ruta 4 · Chorrillos', c: '#818cf8', d: 'M387.1 463.9L386.2 431L364 427.3L359.9 409.9L357.5 403.1L356.5 398.2L357.1 386.8L358.1 381.3L355.7 362.4L352.1 350.7L352.3 340L339.2 342.1L332.6 299.1L353 296.2', dep: 320, dur: 31, stops: [[0,2,"Av. República de Panamá"],[0.38,3,"Av. Paseo de la República"],[0.7,2,"Av. Andrés Aramburú"]] },
       ];
-      const TOASTS = [
-        'Supervisor: K-118 llegará 6 min antes del turno por la Vía Expresa.',
-        'Unidad de respaldo K-402 asignada en 4 min.',
-        'Ruta 3 recalculada por tráfico en la Av. Javier Prado.',
-        'Reporte del turno enviado al centro de costo «Campaña Retail».',
-        'K-027 recogió a todos sus colaboradores.',
-      ];
+      const hhmm = (m) => `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(Math.floor(m % 60)).padStart(2, '0')}`;
       const el = (tag, attrs, parent) => {
         const n = document.createElementNS(NS, tag);
         Object.entries(attrs).forEach(([k, v]) => n.setAttribute(k, v));
         if (parent) parent.appendChild(n);
         return n;
       };
+
+      // Eventos del turno, en orden de hora: recojos, llegadas y avisos del supervisor
+      const EVENTS = [
+        { t: 306, c: '#94a3b8', text: 'Supervisor confirmó las 4 unidades del turno.' },
+        { t: 334, c: '#94a3b8', text: 'Supervisor: tráfico en la Javier Prado, K-204 mantiene su hora.' },
+      ];
       ROUTES.forEach((r) => {
         r.cap = r.stops.reduce((a, [, n]) => a + n, 0);
-        el('path', { d: r.d, class: 'trail', stroke: r.c }, gRoutes);
-        r.line = el('path', { d: r.d, class: 'route', stroke: r.c }, gRoutes);
-        r.stopEls = r.stops.map(() => el('rect', { width: 10, height: 10, class: 'stop', stroke: r.c, style: `color:${r.c}` }, gRoutes));
+        r.arr = r.dep + r.dur;
+        r.stops.forEach(([f, n, via]) => EVENTS.push({ t: r.dep + f * r.dur, c: r.c, text: `${r.u} recogió ${n} colaboradores · ${via}` }));
+        EVENTS.push({ t: r.arr, c: r.c, text: `${r.u} llegó a tu sede, ${T_SHIFT - r.arr} min antes del ingreso.` });
+      });
+      EVENTS.push({ t: T_SHIFT, c: '#28b6a3', text: `Turno completo: ${ROUTES.length} de ${ROUTES.length} a tiempo. Reporte enviado al centro de costos.` });
+      EVENTS.sort((a, b) => a.t - b.t);
+
+      ROUTES.forEach((r) => {
+        r.g = el('g', { class: 'rg' }, gRoutes);
+        el('path', { d: r.d, class: 'trail', stroke: r.c }, r.g);
+        r.line = el('path', { d: r.d, class: 'route', stroke: r.c }, r.g);
+        el('path', { d: r.d, class: 'hit' }, r.g);
+        r.stopEls = r.stops.map(() => el('rect', { width: 10, height: 10, class: 'stop', stroke: r.c, style: `color:${r.c}` }, r.g));
         r.veh = el('g', { class: 'veh', style: `color:${r.c}` }, gVehs);
         el('circle', { r: 13, class: 'halo' }, r.veh);
         el('rect', { x: -7, y: -7, width: 14, height: 14 }, r.veh);
@@ -541,7 +558,7 @@
         el('text', { y: -21 }, r.veh).textContent = r.u;
         const li = document.createElement('li');
         li.style.setProperty('--c', r.c);
-        li.innerHTML = `<b class="live-u">${r.u}</b><span class="live-r">${r.name}</span><span class="live-st" data-s="ruta">En ruta</span><span class="live-bar-p"><i></i></span><span class="live-pax"></span><span class="live-eta"></span>`;
+        li.innerHTML = `<b class="live-u">${r.u}</b><span class="live-r">${r.name}</span><span class="live-st" data-s="prog">Programada</span><span class="live-bar-p"><i></i></span><span class="live-pax"></span><span class="live-eta"></span>`;
         list.appendChild(li);
         r.row = li;
         r.st = li.querySelector('.live-st');
@@ -550,6 +567,24 @@
         r.eta = li.querySelector('.live-eta');
         r.last = { pax: -1, s: '', eta: '' };
       });
+
+      // Resaltado: al pasar por una fila o por una ruta, se destaca esa unidad y se atenúan las demás
+      const focus = (u) => {
+        live.classList.toggle('focusing', Boolean(u));
+        ROUTES.forEach((r) => {
+          const on = r.u === u;
+          r.g.classList.toggle('on', on);
+          r.veh.classList.toggle('on', on);
+          r.row.classList.toggle('on', on);
+        });
+      };
+      ROUTES.forEach((r) => {
+        [r.row, r.g, r.veh].forEach((n) => {
+          n.addEventListener('pointerenter', () => focus(r.u));
+          n.addEventListener('pointerleave', () => focus(null));
+        });
+      });
+
       let measured = false;
       const measure = () => {
         ROUTES.forEach((r) => {
@@ -569,60 +604,78 @@
         node.classList.add('bump');
         setTimeout(() => node.classList.remove('bump'), 500);
       };
-      const render = (clock) => {
+      let shown = -1;
+      const renderFeed = (t, animate) => {
+        const done = EVENTS.filter((e) => e.t <= t);
+        if (done.length === shown) return;
+        const fresh = animate && done.length > shown && shown >= 0;
+        shown = done.length;
+        feed.innerHTML = done.slice(-FEED_MAX).reverse().map((e, i) =>
+          `<li class="${fresh && i === 0 ? 'new' : ''}" style="--c:${e.c}"><time>${hhmm(e.t)}</time><span>${e.text}</span></li>`).join('');
+      };
+      const render = (t, animate) => {
         if (!measured) measure();
+        clockEl.textContent = hhmm(Math.min(t, T_SHIFT));
         let enRuta = 0;
         let recogidos = 0;
         let llegadas = 0;
         const total = ROUTES.reduce((a, r) => a + r.cap, 0);
         ROUTES.forEach((r) => {
-          const u = (clock / r.dur + r.off) % 1;
-          const arrived = u >= TRAVEL;
-          const p = arrived ? 1 : u / TRAVEL;
+          const p = Math.min(1, Math.max(0, (t - r.dep) / r.dur));
+          const started = t >= r.dep;
+          const arrived = p >= 1;
           const pt = r.line.getPointAtLength(p * r.len);
           r.veh.setAttribute('transform', `translate(${pt.x.toFixed(1)} ${pt.y.toFixed(1)})`);
-          r.veh.style.opacity = arrived ? '0' : '1';
+          r.veh.classList.toggle('gone', arrived);
           r.line.style.strokeDashoffset = (r.len * (1 - p)).toFixed(1);
           let pax = 0;
           let picking = false;
           r.stops.forEach(([f, n], i) => {
-            const got = p >= f;
+            const got = started && p >= f;
             r.stopEls[i].classList.toggle('got', got);
             if (got) pax += n;
-            if (got && p - f < 0.04 && !arrived) picking = true;
+            const stopT = r.dep + f * r.dur;
+            if (got && t - stopT < PICK_MIN && !arrived) picking = true;
           });
-          const s = arrived ? 'sede' : picking ? 'recojo' : 'ruta';
+          let s = 'ruta';
+          if (!started) s = 'prog';
+          else if (arrived) s = 'sede';
+          else if (picking) s = 'recojo';
           recogidos += pax;
-          if (arrived) llegadas += 1; else enRuta += 1;
+          if (arrived) llegadas += 1;
+          else if (started) enRuta += 1;
           if (s !== r.last.s) {
             r.st.dataset.s = s;
-            r.st.textContent = { sede: 'En sede', recojo: 'Recogiendo', ruta: 'En ruta' }[s];
+            r.st.textContent = { prog: 'Programada', sede: 'En sede', recojo: 'Recogiendo', ruta: 'En ruta' }[s];
             r.last.s = s;
           }
           if (pax !== r.last.pax) {
-            if (pax > r.last.pax && r.last.pax >= 0) {
+            if (animate && pax > r.last.pax && r.last.pax >= 0) {
               r.row.classList.add('flash');
               setTimeout(() => r.row.classList.remove('flash'), 700);
             }
             r.pax.textContent = `${pax}/${r.cap} a bordo`;
             r.last.pax = pax;
           }
-          const eta = arrived ? 'Llegó a tiempo' : `Llega en ${Math.max(1, Math.ceil((1 - p) * r.min))} min`;
+          let eta = `Llega ${hhmm(r.arr)} · ${T_SHIFT - r.arr} min antes`;
+          if (!started) eta = `Sale ${hhmm(r.dep)}`;
+          else if (arrived) eta = `Llegó ${hhmm(r.arr)} · ${T_SHIFT - r.arr} min antes`;
           if (eta !== r.last.eta) { r.eta.textContent = eta; r.last.eta = eta; }
           r.bar.style.setProperty('--p', p.toFixed(3));
         });
         bump(kpiRuta, String(enRuta));
         bump(kpiBordo, `${recogidos} de ${total}`);
         bump(kpiLlegadas, `${llegadas} de ${ROUTES.length}`);
+        renderFeed(t, animate);
       };
-      let toastIdx = 0;
-      const showToast = () => {
-        toast.querySelector('span').textContent = TOASTS[toastIdx % TOASTS.length];
-        toastIdx += 1;
-        toast.classList.add('on');
+
+      const TURN_MS = (T_SHIFT - T_START) * MS_PER_MIN;
+      const timeAt = (ms) => {
+        const k = ms % (TURN_MS + HOLD_MS);
+        return k >= TURN_MS ? T_SHIFT : T_START + k / MS_PER_MIN;
       };
       if (reduceMotion || !hasIO) {
-        const draw = () => { if (!bizView.hidden) { render(7400); showToast(); } };
+        const draw = () => { if (!bizView.hidden) render(342, false); }; // vista fija a las 05:42
         window.addEventListener('hashchange', draw);
         draw();
       } else {
@@ -630,7 +683,7 @@
         let paused = false;
         let clock = 0;
         let prev = null;
-        let nextToast = 2500;
+        let lastT = T_START;
         new IntersectionObserver(([e]) => { liveVisible = e.isIntersecting; }, { threshold: 0.15 }).observe(live);
         const loop = (now) => {
           requestAnimationFrame(loop);
@@ -638,11 +691,10 @@
           const dt = prev === null ? 0 : Math.min(now - prev, 100);
           prev = now;
           clock += dt;
-          render(clock);
-          if (clock >= nextToast) {
-            if (toast.classList.contains('on')) { toast.classList.remove('on'); nextToast = clock + 1400; }
-            else { showToast(); nextToast = clock + 4200; }
-          }
+          const t = timeAt(clock);
+          if (t < lastT) { shown = -1; ROUTES.forEach((r) => { r.last.pax = -1; }); } // nuevo turno
+          lastT = t;
+          render(t, true);
         };
         requestAnimationFrame(loop);
         pauseBtn2.addEventListener('click', () => {
