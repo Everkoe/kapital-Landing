@@ -288,6 +288,50 @@
     });
   });
 
+  // Unidades (escritorio): la sección se fija y los vehículos pasan uno por uno hacia la derecha
+  const fleetEl = document.querySelector('[data-hs-fleet]');
+  const fleetMq = window.matchMedia('(min-width: 981px) and (min-height: 620px) and (prefers-reduced-motion: no-preference)');
+  if (fleetEl && tabs.length) {
+    const fPin = fleetEl.querySelector('.fleet-pin');
+    const fTrack = fleetEl.querySelector('.fleet-track');
+    let fOn = false, fTick = false, step = 0, dist = 0, fLast = -1, fIdx = -1;
+    const fMeasure = () => {
+      fTrack.style.transform = '';
+      step = fTrack.parentElement.clientWidth;
+      dist = step * (tabs.length - 1);
+      fleetEl.style.height = (fPin.offsetHeight + dist) + 'px';
+      fLast = -1;
+    };
+    const fRender = () => {
+      fTick = false;
+      if (!fOn) return;
+      const x = Math.min(Math.max(-fleetEl.getBoundingClientRect().top, 0), dist);
+      if (Math.abs(x - fLast) < 0.5) return;
+      fLast = x;
+      fTrack.style.transform = `translate3d(${-x}px,0,0)`;
+      const idx = Math.min(tabs.length - 1, Math.round(x / (step || 1)));
+      if (idx !== fIdx) { fIdx = idx; selectTab(tabs[idx], false); }
+    };
+    const fTop = () => window.scrollY + fleetEl.getBoundingClientRect().top;
+    const fSet = () => {
+      fOn = fleetMq.matches;
+      document.documentElement.classList.toggle('hs-on', fOn);
+      if (fOn) { fIdx = -1; fMeasure(); fRender(); }
+      else { fleetEl.style.height = ''; fTrack.style.transform = ''; }
+    };
+    window.addEventListener('scroll', () => { if (fOn && !fTick) { fTick = true; requestAnimationFrame(fRender); } }, { passive: true });
+    window.addEventListener('resize', () => { if (fOn) { fMeasure(); fRender(); } });
+    fleetMq.addEventListener('change', fSet);
+    // Elegir una unidad en la lista baja hasta su posición en el tramo
+    tabs.forEach((t, i) => {
+      const go = () => { if (fOn && fIdx !== i) { fIdx = i; window.scrollTo({ top: fTop() + i * step, behavior: 'smooth' }); } };
+      t.addEventListener('click', go);
+      t.addEventListener('focus', go);
+    });
+    fSet();
+    window.addEventListener('load', () => { if (fOn) { fMeasure(); fRender(); } });
+  }
+
   // Scroll horizontal (escritorio): Servicios queda fijo y la ruedita pasa sus pestañas 1 → 2 → 3 hacia la derecha;
   // luego entra «Un día con Kapital» y la ruedita avanza las horas. No se intercepta la rueda: la página
   // sigue bajando y ese avance se traduce en movimiento lateral.
