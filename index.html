@@ -31,7 +31,7 @@
   <link rel="preload" href="assets/lima-miraflores.jpg" as="image">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Michroma&text=APITL&display=swap">
-  <link rel="stylesheet" href="styles.css?v=20261218a">
+  <link rel="stylesheet" href="styles.css?v=20261218b">
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -169,7 +169,7 @@
           <span class="svc-card-go">Contratar<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
           <span class="svc-card-pic"><img src="assets/courier-lg.jpg" alt="" width="800" height="1000"></span>
         </a>
-      </div>
+      <p class="svc-chip" aria-hidden="true"><i></i><span><b>Traslado al aeropuerto</b>Llega en 12 min</span></p><p class="svc-chip" aria-hidden="true"><i></i><span><b>Courier Express</b>Entregado a las 11:40</span></p></div>
     </section>
 
     <section class="facts-band" aria-label="Kapital en cifras">
@@ -226,7 +226,7 @@
       </div>
       <div class="svc-stage">
           <article class="svc-panel active" id="svc-personal" role="tabpanel" aria-labelledby="tab-svc-personal">
-            <div class="frame k-cut"><img src="assets/home-kapital.jpg" alt="Conductor de Kapital recibiendo a un pasajero" width="500" height="600" loading="lazy"></div>
+            <div class="frame k-cut"><img src="assets/personal-van.jpg" alt="Colaboradores subiendo a una van de Kapital mientras el conductor los recibe en la puerta" width="800" height="1000" loading="lazy"><p class="svc-chip" aria-hidden="true"><i></i><span><b>En ruta · Turno 06:00</b>14 colaboradores a bordo</span></p></div>
             <div class="svc-copy">
               <h3 class="heading-3">Transporte de personal</h3>
               <p>Gestionamos el traslado diario de los colaboradores de tu empresa, con cuidado especial en cada trayecto.</p>
@@ -306,34 +306,50 @@
         </ol>
         <a class="btn btn-ghost" href="https://kapital-routing-app-seven.vercel.app/" rel="noopener">Ingresar a la intranet</a>
       </div>
-      <figure class="map">
-        <svg viewBox="0 0 640 520" role="img" aria-label="Vista ilustrativa de tres rutas con vehículos en movimiento sobre un plano de calles">
-          <rect width="640" height="520" rx="12" fill="#0b1224"/>
-          <g fill="none" stroke="#16223d" stroke-width="14" stroke-linecap="round">
-            <path d="M60 110H600M60 230H600M60 350H600M60 460H600"/>
-            <path d="M120 50V480M260 50V480M400 50V480M540 50V480"/>
-            <path d="M60 300 220 170 380 300 580 150" stroke-width="9"/>
-          </g>
-          <g fill="none" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
-            <path id="r1" d="M120 460V350H260V230H400V110H540" stroke="#28b6a3"/>
-            <path id="r2" d="M540 460V350H400V230H260V110H120" stroke="#38bdf8"/>
-            <path id="r3" d="M120 110H260V230H540V350" stroke="#10b981" stroke-dasharray="2 9"/>
-          </g>
-          <g fill="#0b1224" stroke-width="3">
-            <rect x="113" y="453" width="14" height="14" stroke="#28b6a3"/><rect x="253" y="223" width="14" height="14" stroke="#28b6a3"/><rect x="533" y="103" width="14" height="14" stroke="#28b6a3"/>
-            <rect x="533" y="453" width="14" height="14" stroke="#38bdf8"/><rect x="393" y="343" width="14" height="14" stroke="#38bdf8"/><rect x="113" y="103" width="14" height="14" stroke="#38bdf8"/>
-            <rect x="533" y="343" width="14" height="14" stroke="#10b981"/><rect x="253" y="103" width="14" height="14" stroke="#10b981"/>
-          </g>
-          <g class="veh" fill="#f8fafc">
-            <g><rect x="-7" y="-7" width="14" height="14"/><animateMotion dur="14s" repeatCount="indefinite"><mpath href="#r1"/></animateMotion></g>
-            <g><rect x="-7" y="-7" width="14" height="14"/><animateMotion dur="17s" begin="-6s" repeatCount="indefinite"><mpath href="#r2"/></animateMotion></g>
-            <g><rect x="-7" y="-7" width="14" height="14"/><animateMotion dur="12s" begin="-3s" repeatCount="indefinite"><mpath href="#r3"/></animateMotion></g>
-          </g>
-          <g font-family="Manrope,system-ui,sans-serif" font-size="13" font-weight="600" fill="#94a3b8">
-            <text x="134" y="484">Ruta 1</text><text x="470" y="484">Ruta 2</text><text x="134" y="96">Ruta 3</text>
-          </g>
-        </svg>
-        <figcaption><span>Vista ilustrativa del monitoreo</span><button class="map-pause" type="button" aria-pressed="false">Pausar</button></figcaption>
+      <figure class="live live-home">
+        <div class="live-app" role="img" aria-label="Simulación del monitoreo de un turno sobre un mapa de Lima: entre las 05:05 y las 06:00, cuatro unidades salen del Callao, San Juan de Lurigancho, Ate y Chorrillos, recogen colaboradores por avenidas reales y llegan a la sede en San Isidro antes del ingreso, con su hora de llegada y un registro de actividad">
+          <div class="live-bar" aria-hidden="true">
+            <img class="live-logo" src="assets/logo.png" alt="" width="252" height="256">
+            <span class="live-title">Monitoreo del turno</span>
+            <span class="live-clock"><b data-clock>05:05</b><span>Ingreso 06:00</span></span>
+            <span class="live-on"><i></i>En vivo</span>
+          </div>
+          <div class="live-kpis" aria-hidden="true">
+            <div><span>Unidades en ruta</span><strong data-kpi="ruta">4</strong></div>
+            <div><span>Colaboradores recogidos</span><strong data-kpi="bordo">0</strong></div>
+            <div><span>Llegadas a tiempo</span><strong data-kpi="llegadas">0 de 4</strong></div>
+            <div><span>Supervisor</span><strong class="live-sup"><i></i>En línea</strong></div>
+          </div>
+          <div class="live-body" aria-hidden="true">
+            <div class="live-mapwrap">
+            <img class="live-base" src="assets/lima-mapa.svg" alt="" width="720" height="500" loading="lazy" decoding="async">
+            <svg class="live-map" viewBox="0 0 720 500">
+              <g class="live-routes"></g>
+              <g class="live-sede" transform="translate(353 296.2)">
+                <circle class="live-ring" r="16"/>
+                <circle class="live-ring live-ring-2" r="16"/>
+                <rect x="-11" y="-11" width="22" height="22"/>
+                <text x="16" y="30">Tu sede · San Isidro</text>
+              </g>
+              <g class="live-vehs"></g>
+            </svg>
+            <ul class="live-legend">
+              <li><i class="lg-got"></i>Recogido</li>
+              <li><i class="lg-wait"></i>Por recoger</li>
+              <li><i class="lg-veh"></i>Unidad</li>
+              <li><i class="lg-sede"></i>Tu sede</li>
+            </ul>
+            </div>
+            <div class="live-side">
+              <ul class="live-list"></ul>
+              <div class="live-feed">
+                <p class="live-feed-h">Actividad del turno</p>
+                <ol></ol>
+              </div>
+            </div>
+          </div>
+        </div>
+        <figcaption><span>Simulación ilustrativa del monitoreo de un turno, sobre calles reales de Lima. Mapa: © colaboradores de <a href="https://www.openstreetmap.org/copyright" rel="noopener">OpenStreetMap</a></span><button class="live-pause" type="button" aria-pressed="false">Pausar</button></figcaption>
       </figure>
       <ul class="reasons">
         <li><h3 class="title-2">Seguridad y garantía</h3><p>Conductores con documentación vigente, como SOAT y antecedentes policiales, penales y judiciales.</p></li>
@@ -546,8 +562,8 @@
           </div>
           <div class="live-body" aria-hidden="true">
             <div class="live-mapwrap">
+            <img class="live-base" src="assets/lima-mapa.svg" alt="" width="720" height="500" loading="lazy" decoding="async">
             <svg class="live-map" viewBox="0 0 720 500">
-              <image href="assets/lima-mapa.svg" width="720" height="500"/>
               <g class="live-routes"></g>
               <g class="live-sede" transform="translate(353 296.2)">
                 <circle class="live-ring" r="16"/>
@@ -743,6 +759,6 @@
     </div>
   </footer>
 
-  <script src="main.js?v=20261218a" defer></script>
+  <script src="main.js?v=20261218b" defer></script>
 </body>
 </html>
