@@ -896,5 +896,5 @@ html.lg-refract .svc-chip{backdrop-filter:var(--lg,) blur(5px) saturate(1.8)}
 }
 @media (prefers-reduced-transparency:reduce){
   .svc-live{background:rgb(2 6 23/.88);-webkit-backdrop-filter:none;backdrop-filter:none}
-  .svc-copy{background:var(--bg-2);-webkit-backdrop-filter:none;backdrop-filter:none}
+  .svc-copy{background:linear-gradient(160deg,color-mix(in srgb,var(--text) 8%,var(--bg-2)),color-mix(in srgb,var(--text) 3%,var(--bg-2)));-webkit-backdrop-filter:none;backdrop-filter:none}
 }
