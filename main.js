@@ -191,6 +191,7 @@
       if (focus) tabs[current].focus();
     };
     const stopAuto = () => services.classList.remove('auto');
+    services.kSelect = (i) => { stopAuto(); if (i !== current) select(i); };
     tabs.forEach((t, k) => {
       t.addEventListener('click', () => { stopAuto(); select(k); });
       t.addEventListener('keydown', (e) => {
@@ -231,7 +232,7 @@
     new IntersectionObserver(([e]) => { dayVisible = e.isIntersecting; }, { threshold: 0.3 }).observe(day);
     const dayTick = (now) => {
       requestAnimationFrame(dayTick);
-      if (!dayVisible) { dayStart = null; return; }
+      if (!dayVisible || document.documentElement.classList.contains('hs-on')) { dayStart = null; return; }
       dayStart ??= now - (lastIdx >= 0 ? (lastIdx / stopsEls.length) * DAY_LOOP_MS : 0);
       const p = ((now - dayStart) % DAY_LOOP_MS) / DAY_LOOP_MS;
       const idx = Math.min(stopsEls.length - 1, Math.floor(p * stopsEls.length));
@@ -287,97 +288,93 @@
     });
   });
 
-  // Scroll horizontal: en escritorio, dos tramos se quedan fijos y la ruedita los desplaza hacia la derecha.
-  // No se intercepta la rueda: la página sigue bajando y ese avance se traduce en movimiento lateral.
+  // Scroll horizontal (escritorio): Servicios queda fijo y la ruedita pasa sus pestañas 1 → 2 → 3 hacia la derecha;
+  // luego entra «Un día con Kapital» y la ruedita avanza las horas. No se intercepta la rueda: la página
+  // sigue bajando y ese avance se traduce en movimiento lateral.
+  const hsEl = document.querySelector('[data-hs]');
   const hsMq = window.matchMedia('(min-width: 981px) and (min-height: 620px) and (prefers-reduced-motion: no-preference)');
-  const hsBlocks = [...document.querySelectorAll('[data-hs]')].map((el) => ({
-    el,
-    pin: el.querySelector('.hs-pin'),
-    track: el.querySelector('.hs-track'),
-    fleet: el.classList.contains('hs-fleet'),
-    dist: 0,
-    step: 0,
-    x: -1,
-    idx: -1,
-  }));
-  if (hsBlocks.length) {
-    let hsOn = false;
-    let hsTick = false;
-    const measureHs = () => {
-      hsBlocks.forEach((b) => {
-        b.track.style.transform = '';
-        b.step = b.track.parentElement.clientWidth;
-        b.dist = Math.max(0, b.track.scrollWidth - b.step);
-        b.el.style.height = (b.pin.offsetHeight + b.dist) + 'px';
-        b.x = -1;
-      });
+  if (hsEl && services && day) {
+    const pin = hsEl.querySelector('.hs-pin');
+    const track = hsEl.querySelector('.hs-track');
+    const svcTrack = services.querySelector('.svc-track');
+    const svcTabs = [...services.querySelectorAll('.svc-tab')];
+    const dayBar = day.querySelector('.day-bar');
+    const dayStops = [...day.querySelectorAll('.day-line li')];
+    let on = false, ticking = false, A = 0, B = 0, C = 0, total = 0, last = -1, svcIdx = -1, dayIdx = -2;
+    const measure = () => {
+      svcTrack.style.transform = '';
+      track.style.transform = '';
+      A = (svcTabs.length - 1) * svcTrack.parentElement.clientWidth; // pestañas de Servicios
+      B = pin.clientWidth;                                           // de Servicios a Un día
+      C = window.innerHeight * 1.6;                                  // las horas del día
+      total = A + B + C;
+      hsEl.style.height = (pin.offsetHeight + total) + 'px';
+      last = -1;
     };
-    const renderHs = () => {
-      hsTick = false;
-      if (!hsOn) return;
-      hsBlocks.forEach((b) => {
-        const x = Math.min(Math.max(-b.el.getBoundingClientRect().top, 0), b.dist);
-        if (Math.abs(x - b.x) < 0.5) return;
-        b.x = x;
-        b.track.style.transform = `translate3d(${-x}px,0,0)`;
-        if (!b.fleet) b.pin.style.setProperty("--hp", (b.dist ? x / b.dist : 0).toFixed(4));
-        if (b.fleet && tabs.length) {
-          const idx = Math.min(tabs.length - 1, Math.round(x / b.step));
-          if (idx !== b.idx) { b.idx = idx; selectTab(tabs[idx], false); }
-        }
-      });
+    const render = () => {
+      ticking = false;
+      if (!on) return;
+      const s = Math.min(Math.max(-hsEl.getBoundingClientRect().top, 0), total);
+      if (Math.abs(s - last) < 0.5) return;
+      last = s;
+      const a = Math.min(s, A);
+      const b = Math.min(Math.max(s - A, 0), B);
+      const c = Math.min(Math.max(s - A - B, 0), C) / C;
+      svcTrack.style.transform = `translate3d(${-a}px,0,0)`;
+      track.style.transform = `translate3d(${-b}px,0,0)`;
+      pin.style.setProperty('--hp', (s / total).toFixed(4));
+      const si = Math.round(a / (A / (svcTabs.length - 1) || 1));
+      if (si !== svcIdx) { svcIdx = si; services.kSelect(si); }
+      dayBar.style.setProperty('--p', c.toFixed(4));
+      day.classList.toggle('running', c > 0);
+      const di = c > 0 ? Math.min(dayStops.length - 1, Math.floor(c * dayStops.length)) : -1;
+      if (di !== dayIdx) { dayIdx = di; dayStops.forEach((li, k) => li.classList.toggle('on', k === di)); }
     };
-    const hsTop = (b, child) => {
-      const left = child ? child.getBoundingClientRect().left - b.track.getBoundingClientRect().left : 0;
-      return window.scrollY + b.el.getBoundingClientRect().top + Math.min(left, b.dist);
+    const topFor = (offset) => window.scrollY + hsEl.getBoundingClientRect().top + offset;
+    const setOn = () => {
+      on = hsMq.matches;
+      document.documentElement.classList.toggle('hs-on', on);
+      if (on) { services.classList.remove('auto'); svcIdx = -1; dayIdx = -2; measure(); render(); }
+      else { hsEl.style.height = ''; svcTrack.style.transform = ''; track.style.transform = ''; }
     };
-    const setHs = () => {
-      hsOn = hsMq.matches;
-      document.documentElement.classList.toggle('hs-on', hsOn);
-      if (hsOn) { measureHs(); renderHs(); }
-      else hsBlocks.forEach((b) => { b.el.style.height = ''; b.track.style.transform = ''; b.idx = -1; });
-    };
-    window.addEventListener('scroll', () => { if (hsOn && !hsTick) { hsTick = true; requestAnimationFrame(renderHs); } }, { passive: true });
-    window.addEventListener('resize', () => { if (hsOn) { measureHs(); renderHs(); } });
-    hsMq.addEventListener('change', setHs);
-    // Enlaces internos a una sección del tramo horizontal: se baja hasta donde esa sección queda a la vista
-    const hsPanelOf = (node) => {
-      for (const b of hsBlocks) if (b.track.contains(node)) return { b, child: [...b.track.children].find((c) => c.contains(node)) };
-      return null;
-    };
-    document.addEventListener('click', (e) => {
-      if (!hsOn) return;
-      const a = e.target.closest('a[href^="#"]');
-      if (!a || a.getAttribute('href').length < 2) return;
-      let target = null;
-      try { target = document.querySelector(a.getAttribute('href')); } catch (err) { return; }
-      const hit = target && hsPanelOf(target);
-      if (!hit) return;
-      e.preventDefault();
-      history.pushState(null, '', a.getAttribute('href'));
-      window.scrollTo({ top: hsTop(hit.b, hit.child), behavior: 'smooth' });
-    });
-    // Con teclado: si el foco cae en un panel que no está a la vista, se lleva ese panel a la pantalla
-    document.addEventListener('focusin', (e) => {
-      if (!hsOn) return;
-      const hit = hsPanelOf(e.target);
-      if (!hit || hit.b.fleet) return;
-      const r = hit.child.getBoundingClientRect();
-      if (r.left < -1 || r.right > window.innerWidth + 1) window.scrollTo({ top: hsTop(hit.b, hit.child), behavior: 'instant' });
-    });
-    // Flota: elegir una unidad baja hasta su posición en el tramo
-    const fleetB = hsBlocks.find((b) => b.fleet);
-    if (fleetB) tabs.forEach((t, i) => {
-      const go = () => { if (hsOn && fleetB.idx !== i) { fleetB.idx = i; window.scrollTo({ top: hsTop(fleetB, null) + i * fleetB.step, behavior: 'smooth' }); } };
+    window.addEventListener('scroll', () => { if (on && !ticking) { ticking = true; requestAnimationFrame(render); } }, { passive: true });
+    window.addEventListener('resize', () => { if (on) { measure(); render(); } });
+    hsMq.addEventListener('change', setOn);
+    // Elegir una pestaña de Servicios baja hasta su posición
+    svcTabs.forEach((t, i) => {
+      const go = () => { if (on && svcIdx !== i) { svcIdx = i; window.scrollTo({ top: topFor(i * (A / (svcTabs.length - 1))), behavior: 'smooth' }); } };
       t.addEventListener('click', go);
       t.addEventListener('focus', go);
     });
-    setHs();
+    // Enlaces internos (#servicios, #un-dia, #svc-…): se baja hasta donde esa parte queda a la vista
+    const offsetOf = (el) => {
+      if (!el || !hsEl.contains(el)) return null;
+      if (day.contains(el)) return A + B;
+      const k = svcTabs.findIndex((t) => t.getAttribute('aria-controls') === el.id);
+      return k > 0 ? k * (A / (svcTabs.length - 1)) : 0;
+    };
+    document.addEventListener('click', (e) => {
+      if (!on) return;
+      const a = e.target.closest('a[href^="#"]');
+      if (!a || a.getAttribute('href').length < 2) return;
+      let el = null;
+      try { el = document.querySelector(a.getAttribute('href')); } catch (err) { return; }
+      const off = offsetOf(el);
+      if (off === null) return;
+      e.preventDefault();
+      history.pushState(null, '', a.getAttribute('href'));
+      window.scrollTo({ top: topFor(off), behavior: 'smooth' });
+    });
+    // Con teclado: el foco en «Un día» lleva esa pantalla a la vista
+    day.addEventListener('focusin', () => { if (on && last < A + B) window.scrollTo({ top: topFor(A + B), behavior: 'instant' }); });
+    setOn();
     window.addEventListener('load', () => {
-      if (!hsOn) return;
-      measureHs(); renderHs();
-      const hit = location.hash.length > 1 && (() => { try { return hsPanelOf(document.querySelector(location.hash)); } catch (err) { return null; } })();
-      if (hit) window.scrollTo({ top: hsTop(hit.b, hit.child), behavior: 'instant' });
+      if (!on) return;
+      measure(); render();
+      let el = null;
+      try { el = location.hash.length > 1 ? document.querySelector(location.hash) : null; } catch (err) { /* hash no válido */ }
+      const off = offsetOf(el);
+      if (off !== null) window.scrollTo({ top: topFor(off), behavior: 'instant' });
     });
   }
 
