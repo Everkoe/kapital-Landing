@@ -913,3 +913,13 @@ html.hs-on .svc-panel .svc-copy>*,html.hs-on .svc-panel .svc-chip,html.hs-on .sv
 html.hs-on .hs-pin::after{content:'';position:absolute;left:var(--gutter);right:var(--gutter);bottom:var(--s-200);height:2px;border-radius:2px;background:linear-gradient(90deg,var(--brand-teal) calc(var(--hp,0) * 100%),color-mix(in srgb,var(--text) 10%,transparent) 0)}
 /* Cifras y Nosotros van juntos */
 #nosotros{padding-top:var(--s-300)}
+/* Unidades: se fija y los vehículos pasan uno por uno hacia la derecha */
+html.hs-on .hs-fleet{position:relative}
+html.hs-on .fleet-pin{position:sticky;top:0;height:100vh;overflow:clip;display:grid;align-content:center;padding-top:calc(var(--s-700) + var(--s-200));padding-bottom:var(--s-500)}
+html.hs-on .fleet-view{align-items:center}
+html.hs-on .fleet-stage{overflow:clip}
+html.hs-on .fleet-track{display:flex;will-change:transform}
+html.hs-on .fleet-panel{display:grid;flex:0 0 100%;min-width:0;max-width:none;padding-right:var(--s-600);animation:none;opacity:.35;transition:opacity .4s var(--ease)}
+html.hs-on .fleet-panel.active{opacity:1}
+html.hs-on .fleet-panel>*{max-width:600px}
+html.hs-on .fleet-img{width:min(100%,calc((100vh - 360px) * 1.5))}
