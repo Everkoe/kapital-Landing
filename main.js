@@ -191,6 +191,7 @@
       if (focus) tabs[current].focus();
     };
     const stopAuto = () => services.classList.remove('auto');
+    services.kSelect = (i) => { stopAuto(); if (i !== current) select(i); };
     tabs.forEach((t, k) => {
       t.addEventListener('click', () => { stopAuto(); select(k); });
       t.addEventListener('keydown', (e) => {
@@ -231,7 +232,7 @@
     new IntersectionObserver(([e]) => { dayVisible = e.isIntersecting; }, { threshold: 0.3 }).observe(day);
     const dayTick = (now) => {
       requestAnimationFrame(dayTick);
-      if (!dayVisible) { dayStart = null; return; }
+      if (!dayVisible || document.documentElement.classList.contains('hs-on')) { dayStart = null; return; }
       dayStart ??= now - (lastIdx >= 0 ? (lastIdx / stopsEls.length) * DAY_LOOP_MS : 0);
       const p = ((now - dayStart) % DAY_LOOP_MS) / DAY_LOOP_MS;
       const idx = Math.min(stopsEls.length - 1, Math.floor(p * stopsEls.length));
@@ -286,6 +287,96 @@
       else if (keys[e.key]) { e.preventDefault(); selectTab(tabs[(i + keys[e.key] + tabs.length) % tabs.length], true); }
     });
   });
+
+  // Scroll horizontal (escritorio): Servicios queda fijo y la ruedita pasa sus pestañas 1 → 2 → 3 hacia la derecha;
+  // luego entra «Un día con Kapital» y la ruedita avanza las horas. No se intercepta la rueda: la página
+  // sigue bajando y ese avance se traduce en movimiento lateral.
+  const hsEl = document.querySelector('[data-hs]');
+  const hsMq = window.matchMedia('(min-width: 981px) and (min-height: 620px) and (prefers-reduced-motion: no-preference)');
+  if (hsEl && services && day) {
+    const pin = hsEl.querySelector('.hs-pin');
+    const track = hsEl.querySelector('.hs-track');
+    const svcTrack = services.querySelector('.svc-track');
+    const svcTabs = [...services.querySelectorAll('.svc-tab')];
+    const dayBar = day.querySelector('.day-bar');
+    const dayStops = [...day.querySelectorAll('.day-line li')];
+    let on = false, ticking = false, A = 0, B = 0, C = 0, total = 0, last = -1, svcIdx = -1, dayIdx = -2;
+    const measure = () => {
+      svcTrack.style.transform = '';
+      track.style.transform = '';
+      A = (svcTabs.length - 1) * svcTrack.parentElement.clientWidth; // pestañas de Servicios
+      B = pin.clientWidth;                                           // de Servicios a Un día
+      C = window.innerHeight * 1.6;                                  // las horas del día
+      total = A + B + C;
+      hsEl.style.height = (pin.offsetHeight + total) + 'px';
+      last = -1;
+    };
+    const render = () => {
+      ticking = false;
+      if (!on) return;
+      const s = Math.min(Math.max(-hsEl.getBoundingClientRect().top, 0), total);
+      if (Math.abs(s - last) < 0.5) return;
+      last = s;
+      const a = Math.min(s, A);
+      const b = Math.min(Math.max(s - A, 0), B);
+      const c = Math.min(Math.max(s - A - B, 0), C) / C;
+      svcTrack.style.transform = `translate3d(${-a}px,0,0)`;
+      track.style.transform = `translate3d(${-b}px,0,0)`;
+      pin.style.setProperty('--hp', (s / total).toFixed(4));
+      const si = Math.round(a / (A / (svcTabs.length - 1) || 1));
+      if (si !== svcIdx) { svcIdx = si; services.kSelect(si); }
+      dayBar.style.setProperty('--p', c.toFixed(4));
+      day.classList.toggle('running', c > 0);
+      const di = c > 0 ? Math.min(dayStops.length - 1, Math.floor(c * dayStops.length)) : -1;
+      if (di !== dayIdx) { dayIdx = di; dayStops.forEach((li, k) => li.classList.toggle('on', k === di)); }
+    };
+    const topFor = (offset) => window.scrollY + hsEl.getBoundingClientRect().top + offset;
+    const setOn = () => {
+      on = hsMq.matches;
+      document.documentElement.classList.toggle('hs-on', on);
+      if (on) { services.classList.remove('auto'); svcIdx = -1; dayIdx = -2; measure(); render(); }
+      else { hsEl.style.height = ''; svcTrack.style.transform = ''; track.style.transform = ''; }
+    };
+    window.addEventListener('scroll', () => { if (on && !ticking) { ticking = true; requestAnimationFrame(render); } }, { passive: true });
+    window.addEventListener('resize', () => { if (on) { measure(); render(); } });
+    hsMq.addEventListener('change', setOn);
+    // Elegir una pestaña de Servicios baja hasta su posición
+    svcTabs.forEach((t, i) => {
+      const go = () => { if (on && svcIdx !== i) { svcIdx = i; window.scrollTo({ top: topFor(i * (A / (svcTabs.length - 1))), behavior: 'smooth' }); } };
+      t.addEventListener('click', go);
+      t.addEventListener('focus', go);
+    });
+    // Enlaces internos (#servicios, #un-dia, #svc-…): se baja hasta donde esa parte queda a la vista
+    const offsetOf = (el) => {
+      if (!el || !hsEl.contains(el)) return null;
+      if (day.contains(el)) return A + B;
+      const k = svcTabs.findIndex((t) => t.getAttribute('aria-controls') === el.id);
+      return k > 0 ? k * (A / (svcTabs.length - 1)) : 0;
+    };
+    document.addEventListener('click', (e) => {
+      if (!on) return;
+      const a = e.target.closest('a[href^="#"]');
+      if (!a || a.getAttribute('href').length < 2) return;
+      let el = null;
+      try { el = document.querySelector(a.getAttribute('href')); } catch (err) { return; }
+      const off = offsetOf(el);
+      if (off === null) return;
+      e.preventDefault();
+      history.pushState(null, '', a.getAttribute('href'));
+      window.scrollTo({ top: topFor(off), behavior: 'smooth' });
+    });
+    // Con teclado: el foco en «Un día» lleva esa pantalla a la vista
+    day.addEventListener('focusin', () => { if (on && last < A + B) window.scrollTo({ top: topFor(A + B), behavior: 'instant' }); });
+    setOn();
+    window.addEventListener('load', () => {
+      if (!on) return;
+      measure(); render();
+      let el = null;
+      try { el = location.hash.length > 1 ? document.querySelector(location.hash) : null; } catch (err) { /* hash no válido */ }
+      const off = offsetOf(el);
+      if (off !== null) window.scrollTo({ top: topFor(off), behavior: 'instant' });
+    });
+  }
 
   // Cifras con línea: un cuadro recorre la línea y enciende cada parada justo cuando pasa por ella.
   // Un solo reloj mueve el cuadro y las paradas, así nunca se desfasan. Arranca al entrar en pantalla.
