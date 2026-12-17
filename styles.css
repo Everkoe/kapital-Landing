@@ -898,3 +898,26 @@ html.lg-refract .svc-chip{backdrop-filter:var(--lg,) blur(5px) saturate(1.8)}
   .svc-live{background:rgb(2 6 23/.88);-webkit-backdrop-filter:none;backdrop-filter:none}
   .svc-copy{background:linear-gradient(160deg,color-mix(in srgb,var(--text) 8%,var(--bg-2)),color-mix(in srgb,var(--text) 3%,var(--bg-2)));-webkit-backdrop-filter:none;backdrop-filter:none}
 }
+
+/* ── Scroll horizontal (solo escritorio; main.js agrega html.hs-on) ── */
+html.hs-on .hs{position:relative}
+html.hs-on .hs-pin{position:sticky;top:0;height:100vh;overflow:clip}
+html.hs-on .hs-track{display:flex;height:100%;will-change:transform}
+html.hs-on .hs-chapter .hs-track>*{flex:0 0 100%;min-width:0;height:100%;display:grid;align-content:center;padding-top:calc(var(--s-700) + var(--s-200));padding-bottom:var(--s-500);overflow:clip}
+html.hs-on .hs-chapter .about{align-items:center}
+html.hs-on .hs-chapter .about-photo{max-height:calc(100vh - var(--s-900) - var(--s-700))}
+html.hs-on .hs-chapter .about-body{gap:var(--s-400)}
+html.hs-on .hs-chapter .services{align-content:center}
+/* Barra de progreso del tramo */
+html.hs-on .hs-pin::after{content:'';position:absolute;left:var(--gutter);right:var(--gutter);bottom:var(--s-200);height:2px;border-radius:2px;background:linear-gradient(90deg,var(--brand-teal) calc(var(--hp,0) * 100%),color-mix(in srgb,var(--text) 10%,transparent) 0)}
+/* Flota: las unidades pasan una tras otra a la derecha */
+html.hs-on .hs-fleet .hs-pin{display:grid;align-content:center;padding-top:calc(var(--s-700) + var(--s-200));padding-bottom:var(--s-500)}
+html.hs-on .hs-fleet .hs-pin::after{display:none}
+html.hs-on .fleet-view{align-items:center}
+html.hs-on .fleet-stage{overflow:clip}
+html.hs-on .fleet-track{height:auto}
+html.hs-on .fleet-panel{display:grid;flex:0 0 100%;max-width:none;padding-right:var(--s-600);animation:none}
+html.hs-on .fleet-panel>*{max-width:600px}
+html.hs-on .fleet-img{width:min(100%,calc((100vh - 360px) * 1.5))}
+html.hs-on .fleet-panel:not(.active){opacity:.35;transition:opacity .4s var(--ease)}
+html.hs-on .fleet-panel.active{opacity:1;transition:opacity .4s var(--ease)}

@@ -287,6 +287,100 @@
     });
   });
 
+  // Scroll horizontal: en escritorio, dos tramos se quedan fijos y la ruedita los desplaza hacia la derecha.
+  // No se intercepta la rueda: la página sigue bajando y ese avance se traduce en movimiento lateral.
+  const hsMq = window.matchMedia('(min-width: 981px) and (min-height: 620px) and (prefers-reduced-motion: no-preference)');
+  const hsBlocks = [...document.querySelectorAll('[data-hs]')].map((el) => ({
+    el,
+    pin: el.querySelector('.hs-pin'),
+    track: el.querySelector('.hs-track'),
+    fleet: el.classList.contains('hs-fleet'),
+    dist: 0,
+    step: 0,
+    x: -1,
+    idx: -1,
+  }));
+  if (hsBlocks.length) {
+    let hsOn = false;
+    let hsTick = false;
+    const measureHs = () => {
+      hsBlocks.forEach((b) => {
+        b.track.style.transform = '';
+        b.step = b.track.parentElement.clientWidth;
+        b.dist = Math.max(0, b.track.scrollWidth - b.step);
+        b.el.style.height = (b.pin.offsetHeight + b.dist) + 'px';
+        b.x = -1;
+      });
+    };
+    const renderHs = () => {
+      hsTick = false;
+      if (!hsOn) return;
+      hsBlocks.forEach((b) => {
+        const x = Math.min(Math.max(-b.el.getBoundingClientRect().top, 0), b.dist);
+        if (Math.abs(x - b.x) < 0.5) return;
+        b.x = x;
+        b.track.style.transform = `translate3d(${-x}px,0,0)`;
+        if (!b.fleet) b.pin.style.setProperty("--hp", (b.dist ? x / b.dist : 0).toFixed(4));
+        if (b.fleet && tabs.length) {
+          const idx = Math.min(tabs.length - 1, Math.round(x / b.step));
+          if (idx !== b.idx) { b.idx = idx; selectTab(tabs[idx], false); }
+        }
+      });
+    };
+    const hsTop = (b, child) => {
+      const left = child ? child.getBoundingClientRect().left - b.track.getBoundingClientRect().left : 0;
+      return window.scrollY + b.el.getBoundingClientRect().top + Math.min(left, b.dist);
+    };
+    const setHs = () => {
+      hsOn = hsMq.matches;
+      document.documentElement.classList.toggle('hs-on', hsOn);
+      if (hsOn) { measureHs(); renderHs(); }
+      else hsBlocks.forEach((b) => { b.el.style.height = ''; b.track.style.transform = ''; b.idx = -1; });
+    };
+    window.addEventListener('scroll', () => { if (hsOn && !hsTick) { hsTick = true; requestAnimationFrame(renderHs); } }, { passive: true });
+    window.addEventListener('resize', () => { if (hsOn) { measureHs(); renderHs(); } });
+    hsMq.addEventListener('change', setHs);
+    // Enlaces internos a una sección del tramo horizontal: se baja hasta donde esa sección queda a la vista
+    const hsPanelOf = (node) => {
+      for (const b of hsBlocks) if (b.track.contains(node)) return { b, child: [...b.track.children].find((c) => c.contains(node)) };
+      return null;
+    };
+    document.addEventListener('click', (e) => {
+      if (!hsOn) return;
+      const a = e.target.closest('a[href^="#"]');
+      if (!a || a.getAttribute('href').length < 2) return;
+      let target = null;
+      try { target = document.querySelector(a.getAttribute('href')); } catch (err) { return; }
+      const hit = target && hsPanelOf(target);
+      if (!hit) return;
+      e.preventDefault();
+      history.pushState(null, '', a.getAttribute('href'));
+      window.scrollTo({ top: hsTop(hit.b, hit.child), behavior: 'smooth' });
+    });
+    // Con teclado: si el foco cae en un panel que no está a la vista, se lleva ese panel a la pantalla
+    document.addEventListener('focusin', (e) => {
+      if (!hsOn) return;
+      const hit = hsPanelOf(e.target);
+      if (!hit || hit.b.fleet) return;
+      const r = hit.child.getBoundingClientRect();
+      if (r.left < -1 || r.right > window.innerWidth + 1) window.scrollTo({ top: hsTop(hit.b, hit.child), behavior: 'instant' });
+    });
+    // Flota: elegir una unidad baja hasta su posición en el tramo
+    const fleetB = hsBlocks.find((b) => b.fleet);
+    if (fleetB) tabs.forEach((t, i) => {
+      const go = () => { if (hsOn && fleetB.idx !== i) { fleetB.idx = i; window.scrollTo({ top: hsTop(fleetB, null) + i * fleetB.step, behavior: 'smooth' }); } };
+      t.addEventListener('click', go);
+      t.addEventListener('focus', go);
+    });
+    setHs();
+    window.addEventListener('load', () => {
+      if (!hsOn) return;
+      measureHs(); renderHs();
+      const hit = location.hash.length > 1 && (() => { try { return hsPanelOf(document.querySelector(location.hash)); } catch (err) { return null; } })();
+      if (hit) window.scrollTo({ top: hsTop(hit.b, hit.child), behavior: 'instant' });
+    });
+  }
+
   // Cifras con línea: un cuadro recorre la línea y enciende cada parada justo cuando pasa por ella.
   // Un solo reloj mueve el cuadro y las paradas, así nunca se desfasan. Arranca al entrar en pantalla.
   const runTrack = (facts, firstDelay) => {
